@@ -4,10 +4,10 @@
 
 A PseudoNext magyar és angol pszeudokódot futtat. A két nyelv ugyanazt a Rust értelmezőt használja. A programfájlok Windows-1250 kódolásúak.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="desktop-hu-dark.png">
-  <img src="desktop-hu-light.png" alt="Ugyanaz a pontverseny Windows és Linux alatt" width="100%">
-</picture>
+![Ugyanaz a pontverseny Windows és Linux alatt](desktop-hu-light.png#gh-light-mode-only)
+![Ugyanaz a pontverseny Windows és Linux alatt](desktop-hu-dark.png#gh-dark-mode-only)
+
+[Világos téma](desktop-hu-light.png) · [Sötét téma](desktop-hu-dark.png)
 
 <details>
 <summary>Rekordtömbök, alprogramok és hibakeresés</summary>
