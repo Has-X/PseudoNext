@@ -233,7 +233,7 @@ public sealed partial class MainWindow
             CloseButtonText = T("Mégse", "Cancel"),
             DefaultButton = ContentDialogButton.Primary
         };
-        var result = dialog.ShowAsync();
+        var result = ShowDialog(dialog);
         shown?.Invoke(dialog);
         var answer = await result;
         if (answer != ContentDialogResult.Primary) return answer == ContentDialogResult.Secondary;

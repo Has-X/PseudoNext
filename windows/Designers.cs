@@ -113,7 +113,7 @@ public sealed partial class MainWindow
             CloseButtonText = T("Mégse", "Cancel"),
             PrimaryButtonText = T("Törlés", "Delete")
         };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary || source != outline || !ReadyForDesign()) return;
+        if (await ShowDialog(dialog) != ContentDialogResult.Primary || source != outline || !ReadyForDesign()) return;
         DeleteRoutineBlock(index);
     }
 

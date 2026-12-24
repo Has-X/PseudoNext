@@ -108,6 +108,6 @@ public sealed partial class MainWindow
             }
         };
         if (opened != null) dialog.Opened += (_, _) => opened(dialog);
-        await dialog.ShowAsync();
+        await ShowDialog(dialog);
     }
 }

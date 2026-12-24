@@ -345,6 +345,6 @@ public sealed partial class MainWindow
             PrimaryButtonText = T("Törlés", "Delete"),
             CloseButtonText = T("Mégse", "Cancel")
         };
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary) Commit(snapshot, entry, null);
+        if (await ShowDialog(dialog) == ContentDialogResult.Primary) Commit(snapshot, entry, null);
     }
 }

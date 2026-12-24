@@ -346,7 +346,7 @@ public sealed partial class MainWindow
             }
             finally { form.IsEnabled = true; deferral.Complete(); }
         };
-        await dialog.ShowAsync();
+        await ShowDialog(dialog);
         if (create && current == owner && outline.Scopes.Count > src.Scopes.Count)
             Editor.Focus(FocusState.Programmatic);
     }
@@ -378,7 +378,12 @@ public sealed partial class MainWindow
         string blank = Editor.Text;
         for (int attempt = 0; attempt < 2; attempt++)
         {
-            await Visit(-1, d => { Box(d, "routine").Text = "draft"; return Task.CompletedTask; }, cancel: true);
+            await Visit(-1, d =>
+            {
+                check(DialogShade(d) != null, "WinUI exposes the routine dialog shade");
+                Box(d, "routine").Text = "draft";
+                return Task.CompletedTask;
+            }, cancel: true);
             check(Editor == initialEditor && Editor.Text == blank && Routine.Items[0] == initialTab &&
                 SystemBackdrop == material && !ContentDialogOpen(), "cancel routine keeps editor, tab and backdrop");
         }

@@ -202,7 +202,7 @@ public sealed partial class MainWindow
             finally { body.IsHitTestVisible = true; deferral.Complete(); }
         };
         dialog.Opened += (_, _) => { (old == null ? id : first).Focus(FocusState.Programmatic); opened?.Invoke(dialog); };
-        await dialog.ShowAsync();
+        await ShowDialog(dialog);
     }
 
     async Task TestArrayForm(Action<bool, string> check)

@@ -84,7 +84,7 @@ public sealed partial class MainWindow
         Enable();
         query.TextChanged += (_, _) => Enable();
         dialog.Opened += (_, _) => { query.Focus(FocusState.Programmatic); query.SelectAll(); opened?.Invoke(dialog); };
-        var answer = await dialog.ShowAsync();
+        var answer = await ShowDialog(dialog);
         if (answer == ContentDialogResult.None || query.Text.Length == 0) return;
         findText = query.Text;
         matchCase = exact.IsChecked == true;

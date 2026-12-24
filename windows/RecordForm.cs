@@ -227,7 +227,7 @@ public sealed partial class MainWindow
             }
             finally { deferral.Complete(); }
         };
-        await dialog.ShowAsync();
+        await ShowDialog(dialog);
     }
 
     async Task TestRecordForm(Action<bool, string> check)

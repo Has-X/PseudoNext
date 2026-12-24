@@ -161,7 +161,7 @@ public sealed partial class MainWindow
             DefaultButton = ContentDialogButton.Primary
         };
         dialog.Opened += (_, _) => { input.Focus(FocusState.Programmatic); input.SelectAll(); };
-        var result = await dialog.ShowAsync();
+        var result = await ShowDialog(dialog);
         if (closed || !ReferenceEquals(owner, points)) return;
         if (result == ContentDialogResult.Primary)
             await SetCondition(line, input.Text);

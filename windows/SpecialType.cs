@@ -154,7 +154,7 @@ public sealed partial class MainWindow
             first.Focus(FocusState.Programmatic);
             opened?.Invoke(dialog);
         };
-        await dialog.ShowAsync();
+        await ShowDialog(dialog);
     }
 
     async Task TestSpecialType(Action<bool, string> check)

@@ -217,7 +217,7 @@ public sealed partial class MainWindow
         dialog.Opened += (_, _) => opened?.Invoke(dialog);
         try
         {
-            if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+            if (await ShowDialog(dialog) != ContentDialogResult.Primary) return;
             draft.Language = language.SelectedIndex == 1 ? "en" : "hu";
             await ApplySettings(draft);
         }

@@ -221,7 +221,7 @@ public sealed partial class MainWindow
                     CloseButtonText = T("Mégse", "Cancel")
                 };
                 dialog.Opened += (_, _) => { input.SelectAll(); opened?.Invoke(dialog); };
-                if (await dialog.ShowAsync() != ContentDialogResult.Primary || !Fresh()) return;
+                if (await ShowDialog(dialog) != ContentDialogResult.Primary || !Fresh()) return;
                 replacement = input.Text;
             }
             if (id == "rename")
@@ -241,7 +241,7 @@ public sealed partial class MainWindow
                         CloseButtonText = T("Mégse", "Cancel")
                     };
                     confirm.Opened += (_, _) => opened?.Invoke(confirm);
-                    if (await confirm.ShowAsync() != ContentDialogResult.Primary) return;
+                    if (await ShowDialog(confirm) != ContentDialogResult.Primary) return;
                 }
                 if (Fresh() && !Editor.IsReadOnly) ApplyRename(plan, pos);
                 return;
