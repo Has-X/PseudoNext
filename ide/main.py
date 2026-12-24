@@ -1,12 +1,14 @@
 """Native Qt Widgets front end. All program semantics live in the Rust processes."""
 
 import argparse
+import os
 import re
 import shlex
 import sys
 import tempfile
 from pathlib import Path
 
+import desktop_entry
 import structure
 import terminal
 from debugger import DebugPanel
@@ -366,6 +368,8 @@ class Window(Workspace, QMainWindow):
             lambda: self.close_tab(self.documents.currentIndex()),
         )
         add(view, "settings", t("Beállítások…", "Settings…"), "Ctrl+,", self.preferences)
+        if getattr(sys, "frozen", False) and os.environ.get("APPIMAGE"):
+            desktop_entry.add_action(view, self, ROOT / "windows/Assets/PszKod.png")
         help_menu = bar.addMenu(t("&Súgó", "&Help"))
         add(help_menu, "help", t("Súgó", "Help"), "F1", self.help)
         toolbar = QToolBar("PseudoNext", self)
@@ -1018,7 +1022,7 @@ def main():
         parser.error(f"{args.engine} — cargo build --locked --release")
     app = QApplication([sys.argv[0]])
     app.setApplicationName("PseudoNext")
-    app.setApplicationVersion("0.1.0-preview.2")
+    app.setApplicationVersion("0.1.0-preview.3")
     window = Window(
         args.engine.resolve(),
         args.lang or QSettings("PszKod", "Next").value("language", "hu"),
