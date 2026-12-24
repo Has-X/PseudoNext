@@ -4,7 +4,7 @@ These are local x64 demo builds. Install the package on the presentation machine
 
 ## Windows
 
-Run `PseudoNext-0.1.0-windows-x64.exe`. Select Hungarian or English. Setup installs for the current user, adds a Start menu entry and registers an uninstaller. The package includes .NET 10 and the WinUI runtime. The preview is unsigned. Use Windows Settings → Apps to remove it.
+Run `PseudoNext-0.1.0-windows-x64.exe`. Select Hungarian or English. Setup installs for the current user, adds a Start menu entry and registers an uninstaller. The package includes .NET 10 and the WinUI runtime. Use Windows Settings → Apps to remove it.
 
 To build from a checkout, use the [Windows build prerequisites](build.md) and Inno Setup 7.1.1.
 
@@ -20,7 +20,15 @@ The packaging script enables .NET trimming for the installer only. Use .NET SDK 
 
 The IDE assembly is preserved because the LSP and DAP transports serialize anonymous objects. Check IL2026 and IL2104 warnings after SDK changes. Exercise preferences, terminal input, completion, file dialogs and debugging on the installed build in both languages. Compare sizes on a fresh install. Uninstall the earlier preview before switching to the compact build so obsolete runtime files do not remain in the application folder.
 
-## Linux
+## Linux AppImage
+
+Download `PseudoNext-x86_64.AppImage`, enable execution in the file properties and double-click it. No administrator access or Python installation is needed. Remove the file to uninstall. Settings are stored separately.
+
+Built on Ubuntu 24.04 x86-64. Use a graphical session with compatible glibc and Qt platform libraries. If FUSE is unavailable, run `./PseudoNext-x86_64.AppImage --appimage-extract-and-run`.
+
+Build on Linux with Rust, curl, squashfs-tools and a Python 3.12 virtual environment containing `ide/requirements.txt` and `PyInstaller==6.22.3`. Run `sh packaging/appimage.sh`. The build verifies the pinned runtime and tests extraction before copying the file to `target/installers`.
+
+## Earlier Linux archive
 
 Use a graphical x86-64 Linux session with Python 3.11–3.14, venv, pip and the Qt platform libraries. The installer downloads PySide6 Essentials and Shiboken unless cached. It does not need root.
 

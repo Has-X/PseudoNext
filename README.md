@@ -5,14 +5,25 @@
 
 PseudoNext pairs a visual editor for declarations with a code editor for each routine. The Windows app uses WinUI 3 and the Linux app uses Qt 6. Both run the same Rust interpreter as the command line.
 
+![Two teams compete over three rounds. The Qt editor shows a score matrix, nested loops and a change of leader.](docs/structures-en.png)
+
+<details>
+<summary>Explore records, functions and the debugger</summary>
+
+[Inventory](examples/stock_en.txt) uses a record array and a function to calculate line totals. The running total is passed by reference.
+
+![The light editor showing ADDITEM and COST alongside the inventory output](docs/stock-en.png)
+
 ![Qt debugger paused in BONUS after changing N to 11, with DELTA set to 5](docs/ide-en.png)
+
+</details>
 
 ## Desktop preview
 
 | Platform | [Download the x64 preview](https://github.com/Has-X/PseudoNext/releases/tag/v0.1.0-preview.1) | Requirements |
 | --- | --- | --- |
-| Windows | Run the unsigned `.exe` installer | Includes .NET 10 and WinUI |
-| Linux | Extract the archive and run `sh PseudoNext/install.sh` | Python, venv and Qt system libraries. The installer fetches PySide6 unless cached. |
+| Windows | Run the `.exe` installer | Includes .NET 10 and WinUI |
+| Linux | Allow execution in file properties, then double-click the AppImage | Python and Qt included. For the older preview archive, see the installation guide. |
 
 See the [installation guide](docs/installers.md) for prerequisites and removal, or [build from source](docs/build.md).
 

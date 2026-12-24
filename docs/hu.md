@@ -4,11 +4,22 @@
 
 A PseudoNext magyar és angol pszeudokódot futtat. A két nyelv ugyanazt a Rust értelmezőt használja. A programfájlok Windows-1250 kódolásúak.
 
+![Pontverseny két csapattal, egymásba ágyazott ciklusokkal és élő eredménytáblával](structures-hu.png)
+
+<details>
+<summary>Rekordtömbök, alprogramok és hibakeresés</summary>
+
+A [készletkezelő](../examples/stock_hu.txt) a rekordtömb elemeiből számolja ki az egyes tételek értékét. Az eljárás minden tételnél frissíti a referenciaként átadott végösszeget.
+
+![Készletkezelő világos témával](stock-hu.png)
+
 ![A Qt hibakeresője a BONUS eljárásban, módosított pontszámmal](ide-hu.png)
+
+</details>
 
 ## Első indítás
 
-Windowson az aláíratlan `.exe` telepítő tartalmazza a futtatókörnyezetet. Linuxon csomagold ki az archívumot, majd futtasd a `sh PseudoNext/install.sh` parancsot. A telepítő a PySide6-ot külön tölti le, ha nincs a gyorsítótárban.
+Windowson az `.exe` telepítő tartalmazza a futtatókörnyezetet. Linuxon a fájl tulajdonságainál engedélyezd az AppImage futtatását, majd kattints rá duplán. A Python és a Qt a csomag része.
 
 Ha forrásból dolgozol, a [fordítás](build.md) után Windowson húzz egy vagy több fájlt a `PseudoNext.bat` indítóra. Linuxon a projekt gyökeréből futtasd a `./pseudonext examples/debug_hu.txt` parancsot. A megnyitás után a Futtatás gombbal indíthatod a programot.
 
