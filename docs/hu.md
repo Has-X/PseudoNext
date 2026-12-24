@@ -21,7 +21,8 @@ A [készletkezelő](../examples/stock_hu.txt) a rekordtömb elemeiből számolja
 
 ## Első indítás
 
-Windowson az `.exe` telepítő tartalmazza a futtatókörnyezetet. Linuxon a fájl tulajdonságainál engedélyezd az AppImage futtatását, majd kattints rá duplán. A Python és a Qt a csomag része.
+- **Windows x64** · Indítsd el az `.exe` telepítőt. Kérhetsz asztali parancsikont, „Megnyitás PseudoNexttel” menüpontot a `.txt` fájlokhoz és `pszkod` parancsot az új terminálokhoz. Az alapértelmezett szövegszerkesztőd megmarad.
+- **Linux x86-64** · Mentsd az AppImage-et végleges helyére, a fájl tulajdonságainál engedélyezd a futtatást, majd kattints rá duplán. A **Nézet → Megjelenítés az alkalmazásmenüben** kapcsolóval indítóikont adhatsz hozzá.
 
 Ha forrásból dolgozol, a [fordítás](build.md) után Windowson húzz egy vagy több fájlt a `PseudoNext.bat` indítóra. Linuxon a projekt gyökeréből futtasd a `./pseudonext examples/debug_hu.txt` parancsot. A megnyitás után a Futtatás gombbal indíthatod a programot.
 

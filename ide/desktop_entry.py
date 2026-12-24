@@ -23,7 +23,7 @@ def entry(image, icon):
     command = str(image)
     if "\n" in command or "\r" in command:
         raise ValueError(command)
-    for char in ('\\', '"', '$', chr(96)):
+    for char in ("\\", '"', "$", chr(96)):
         command = command.replace(char, "\\" + char)
     command = command.replace("\\", "\\\\").replace("%", "%%")
     return f"""[Desktop Entry]
@@ -42,13 +42,18 @@ def add_action(menu, window, logo):
     link = base / "applications/io.github.Has_X.PseudoNext.desktop"
     icon = base / "pseudonext/appimage.png"
     image = Path(os.environ["APPIMAGE"]).resolve()
-    action = menu.addAction(window.t("Megjelenítés az alkalmazásmenüben", "Show in applications menu"))
+    action = menu.addAction(
+        window.t("Megjelenítés az alkalmazásmenüben", "Show in applications menu")
+    )
     action.setCheckable(True)
     action.setChecked(link.is_file())
 
     def update(enabled):
         try:
-            if link.exists() and b"X-PseudoNext-AppImage=true" not in link.read_bytes().splitlines():
+            if (
+                link.exists()
+                and b"X-PseudoNext-AppImage=true" not in link.read_bytes().splitlines()
+            ):
                 raise FileExistsError(str(link))
             if enabled:
                 data = entry(image, icon)

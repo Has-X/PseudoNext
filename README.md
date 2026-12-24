@@ -5,6 +5,15 @@
 
 ![The same three-round scoring program in WinUI on Windows and Qt on Linux](docs/desktop.png)
 
+## Start the desktop app
+
+Choose a file under **Assets** on the [releases page](https://github.com/Has-X/PseudoNext/releases).
+
+- **Windows x64** · Run the `.exe`. The installer lets you add a desktop shortcut, open `.txt` files from Explorer and use `pszkod` in new terminals. Your default text editor stays the same.
+- **Linux x86-64** · Save the AppImage, allow execution and double-click it. Choose **View → Show in applications menu** to add a launcher.
+
+See the [installation guide](docs/installers.md) for upgrades, removal and the Linux launch fallback.
+
 ## Your first breakpoint
 
 Open [debug_en.txt](examples/debug_en.txt). Press **F9** on `BONUS(SCORE)` and start debugging. Step into the procedure and watch `N` change from 10 to 15. When you return, `SCORE` is already 15. The procedure updated it through a reference.
