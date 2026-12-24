@@ -1,4 +1,4 @@
-<p align="center"><img src="windows/Assets/PszKod.svg" width="72" alt=""></p>
+<p align="center"><img src="windows/Assets/PszKod.png" width="72" alt=""></p>
 <h1 align="center">PseudoNext</h1>
 <p align="center">Write, run and debug Hungarian and English pseudocode.</p>
 <p align="center"><a href="docs/build.md">Build</a> · <a href="docs/installers.md">Installers</a> · <a href="docs/compatibility.md">Compatibility</a> · <a href="docs/hu.md">Magyar</a> · <a href="LICENSE">AGPL-3.0-only</a></p>
