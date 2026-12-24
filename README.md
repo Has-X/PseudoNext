@@ -3,10 +3,16 @@
 <p align="center">Write, run and debug pseudocode in Hungarian or English.</p>
 <p align="center"><a href="https://github.com/Has-X/PseudoNext/releases"><b>Download</b></a> · <a href="docs/installers.md">Install</a> · <a href="docs/language.md">Language</a> · <a href="docs/build.md">Build</a> · <a href="docs/hu.md">Magyar</a></p>
 
-![The same three-round scoring program in WinUI on Windows and Qt on Linux](docs/desktop-en-light.png#gh-light-mode-only)
-![The same three-round scoring program in WinUI on Windows and Qt on Linux](docs/desktop-en-dark.png#gh-dark-mode-only)
+![PseudoNext on Windows with a running inventory example](docs/pseudonext.png)
 
-[Light theme](docs/desktop-en-light.png) · [Dark theme](docs/desktop-en-dark.png)
+<details>
+<summary>Windows and Linux</summary>
+
+![Windows and Linux · WinUI 3 / Qt 6](docs/desktop-en-light.png)
+
+![Windows and Linux · WinUI 3 / Qt 6](docs/desktop-en-dark.png)
+
+</details>
 
 ## Start the desktop app
 
