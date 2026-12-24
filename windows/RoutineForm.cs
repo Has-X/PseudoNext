@@ -354,7 +354,7 @@ public sealed partial class MainWindow
     async Task TestRoutineForm(Action<bool, string> check)
     {
         static void Press(Button b) => ((IInvokeProvider)new ButtonAutomationPeer(b).GetPattern(PatternInterface.Invoke)).Invoke();
-        async Task Visit(int index, Func<ContentDialog, Task> fill)
+        async Task Visit(int index, Func<ContentDialog, Task> fill, bool cancel = false)
         {
             ContentDialog? modal = null;
             var task = RoutineForm(index, d => modal = d);
@@ -363,14 +363,25 @@ public sealed partial class MainWindow
                 for (int i = 0; i < 100 && modal == null; i++) await Task.Delay(30);
                 if (modal == null) throw new Exception("Routine dialog missing");
                 await fill(modal);
-                if (index == -1 && Args.Contains("--capture") && outline.Scopes.Count == 1) await Capture("routine", modal);
-                Press(Descendants<Button>(modal).First(b => b.Name == "PrimaryButton"));
+                if (!cancel && index == -1 && Args.Contains("--capture") && outline.Scopes.Count == 1) await Capture("routine", modal);
+                Press(Descendants<Button>(modal).First(b => cancel
+                    ? b.Name == "CloseButton" && Equals(b.Content, modal.CloseButtonText)
+                    : b.Name == "PrimaryButton"));
                 await task.WaitAsync(TimeSpan.FromSeconds(5));
             }
             finally { if (!task.IsCompleted) modal?.Hide(); }
         }
         static TextBox Box(ContentDialog d, string tag) => Descendants<TextBox>(d).Single(x => x.Tag as string == tag);
+        var initialEditor = Editor;
+        var initialTab = Routine.Items[0];
+        var material = SystemBackdrop;
         string blank = Editor.Text;
+        for (int attempt = 0; attempt < 2; attempt++)
+        {
+            await Visit(-1, d => { Box(d, "routine").Text = "draft"; return Task.CompletedTask; }, cancel: true);
+            check(Editor == initialEditor && Editor.Text == blank && Routine.Items[0] == initialTab &&
+                SystemBackdrop == material && !ContentDialogOpen(), "cancel routine keeps editor, tab and backdrop");
+        }
         check(NewRoutine.IsEnabled && outline.Scopes.Count == 1, "new project allows routine creation");
         await Visit(-1, d => { Box(d, "routine").Text = "fox"; return Task.CompletedTask; });
         check(Editor.ActiveScope == 1 && outline.Scopes.Count == 2 && outline.Scopes[0].Entries.Count == 0 &&

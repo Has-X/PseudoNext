@@ -4,6 +4,22 @@
    <ResourceDictionary.MergedDictionaries>
     <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls"/>
    </ResourceDictionary.MergedDictionaries>
+   <!-- Keep the native modal transition subtle over Mica. Keep the system window color in high contrast. -->
+   <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Default">
+     <Color x:Key="DialogShadeColor">#14000000</Color>
+     <x:Double x:Key="DialogShadeOpacity">1</x:Double>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+     <Color x:Key="DialogShadeColor">#18000000</Color>
+     <x:Double x:Key="DialogShadeOpacity">1</x:Double>
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="HighContrast">
+     <StaticResource x:Key="DialogShadeColor" ResourceKey="SystemColorWindowColor"/>
+     <x:Double x:Key="DialogShadeOpacity">0.8</x:Double>
+    </ResourceDictionary>
+   </ResourceDictionary.ThemeDictionaries>
+   <SolidColorBrush x:Key="ContentDialogSmokeFill" Color="{ThemeResource DialogShadeColor}" Opacity="{ThemeResource DialogShadeOpacity}"/>
    <Style x:Key="CodeBlockFrame" TargetType="Border">
     <Setter Property="Background" Value="{ThemeResource ControlFillColorInputActiveBrush}"/>
     <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}"/>
