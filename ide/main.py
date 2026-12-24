@@ -1022,7 +1022,7 @@ def main():
         parser.error(f"{args.engine} — cargo build --locked --release")
     app = QApplication([sys.argv[0]])
     app.setApplicationName("PseudoNext")
-    app.setApplicationVersion("0.1.0-preview.3")
+    app.setApplicationVersion("0.1.0-preview.4")
     window = Window(
         args.engine.resolve(),
         args.lang or QSettings("PszKod", "Next").value("language", "hu"),

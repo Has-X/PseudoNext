@@ -1,8 +1,8 @@
 [Setup]
 AppId={{B1E80119-90D5-4486-B069-B34EA2A41F53}
 AppName=PseudoNext
-AppVersion=0.1.0 Preview 3
-VersionInfoVersion=0.1.0.3
+AppVersion=0.1.0 Preview 4
+VersionInfoVersion=0.1.0.4
 DefaultDirName={localappdata}\Programs\PseudoNext
 PrivilegesRequired=lowest
 ArchitecturesAllowed=x64compatible
@@ -24,7 +24,7 @@ SetupIconFile=..\windows\Assets\PszKod.ico
 Compression=lzma2/max
 SolidCompression=yes
 OutputDir=..\target\installers
-OutputBaseFilename=PseudoNext-0.1.0-preview.3-windows-x64
+OutputBaseFilename=PseudoNext-0.1.0-preview.4-windows-x64
 CloseApplicationsFilter=PseudoNext.exe,pszkod.exe
 
 [Languages]
