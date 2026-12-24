@@ -1,32 +1,49 @@
-<p align="center"><img src="windows/Assets/PszKod.png" width="72" alt=""></p>
+<p align="center"><img src="windows/Assets/PszKod.png" width="116" alt=""></p>
 <h1 align="center">PseudoNext</h1>
-<p align="center">Write, run and debug Hungarian and English pseudocode.</p>
-<p align="center"><a href="docs/build.md">Build</a> · <a href="docs/installers.md">Installers</a> · <a href="docs/compatibility.md">Compatibility</a> · <a href="docs/hu.md">Magyar</a> · <a href="LICENSE">AGPL-3.0-only</a></p>
+<p align="center">Write pseudocode in Hungarian or English. Step through it on Windows or Linux.</p>
+<p align="center"><a href="https://github.com/Has-X/PseudoNext/releases/tag/v0.1.0-preview.1"><b>Download preview</b></a> · <a href="docs/hu.md">Magyar</a> · <a href="docs/build.md">Build</a> · <a href="docs/compatibility.md">Compatibility</a> · <a href="LICENSE">AGPL-3.0-only</a></p>
 
-PseudoNext opens Windows-1250 pseudocode projects with fixed-width declaration tables. A shared Rust interpreter powers the command line, the WinUI 3 editor on Windows and the Qt 6 editor on Linux.
+PseudoNext pairs a visual editor for declarations with a code editor for each routine. The Windows app uses WinUI 3 and the Linux app uses Qt 6. Both run the same Rust interpreter as the command line.
 
-## Run a program
+![Qt debugger paused in BONUS after changing N to 11, with DELTA set to 5](docs/ide-en.png)
 
-With stable Rust installed, run the included example from the repository root.
+## Desktop preview
+
+| Platform | [Download the x64 preview](https://github.com/Has-X/PseudoNext/releases/tag/v0.1.0-preview.1) | Requirements |
+| --- | --- | --- |
+| Windows | Run the unsigned `.exe` installer | Includes .NET 10 and WinUI |
+| Linux | Extract the archive and run `sh PseudoNext/install.sh` | Python, venv and Qt system libraries. The installer fetches PySide6 unless cached. |
+
+See the [installation guide](docs/installers.md) for prerequisites and removal, or [build from source](docs/build.md).
+
+## Follow a value through a call
+
+Open [debug_en.txt](examples/debug_en.txt). The main program starts with four lines.
+
+```text
+SCORE <- 10
+BONUS(SCORE)
+SCORE <- SCORE + 1
+Write: "Total", SCORE
+```
+
+Press **F9** on `BONUS(SCORE)`, start debugging and step into the procedure. Its parameter `N` refers to `SCORE`. Adding five to `N` changes the caller’s score to 15. The last increment brings it to 16.
+
+To reproduce the screenshot, change `SCORE` to 11 in the debugger before stepping into the call. The same program now prints `Total 17`.
+
+## Explore the editor
+
+- **Structure** edits declarations, arrays and records. **View → Show full file** reveals the Windows-1250 document and its fixed-width tables.
+- **F2** previews a rename across references. Try it on a field in [structures_en.txt](examples/structures_en.txt).
+- **F1** opens searchable help with runnable examples.
+
+## Command line
+
+With stable Rust installed, run the same example from the repository root.
 
 ```sh
 cargo run --locked --release -p pszkod -- examples/debug_en.txt
 ```
-
-The example prints `Total 16`. Set a breakpoint on the call to `BONUS` in the IDE and step into the procedure to see how its reference parameter changes the caller's score.
-
-## Open the IDE
-
-| Platform | Build | Start |
-| --- | --- | --- |
-| Windows x64 | Run `.\windows\build.ps1` in PowerShell | Double-click `PseudoNext.bat` or drop project files onto it |
-| Linux | Build the CLI and install the pinned Qt binding in a virtual environment | Run `./pseudonext examples/debug_en.txt` |
-
-See [build and test instructions](docs/build.md) for prerequisites, WSLg and automated checks.
-
-The editor shows one routine at a time. Use the structure pane for declarations and **View → Show full file** for the underlying document. **F1** opens searchable help with runnable examples. **F2** previews a rename. **F9** toggles a breakpoint.
-
-## Command line
 
 ```sh
 cargo build --release --locked
