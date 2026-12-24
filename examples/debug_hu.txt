@@ -1,0 +1,17 @@
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Pontszám        SCORE           Egész           O
+
+SCORE <- 10
+BONUS(SCORE)
+SCORE <- SCORE + 1
+Ki: "Összesen", SCORE
+
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Pontszám        N               Egész           I,O
+Bónusz          DELTA           Egész           M
+
+BONUS(N)
+DELTA <- 5
+N <- N + DELTA

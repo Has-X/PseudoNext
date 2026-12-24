@@ -1,0 +1,36 @@
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Pontérték       POINTS          Egész           I
+Pontszám        TOTAL           Egész           O
+Zóna            ZONE            Karakter        M
+Jelzés          MARK            Karakter        O
+
+/* A pontérték 1 és 5 közé eshet, vagy lehet 10. A találat jele +, a hibáé -. */
+Be: POINTS
+TOTAL <- 10
+ZONE <- 'B'
+SCORE(ZONE, POINTS, TOTAL, MARK)
+Ki: ZONE, MARK, TOTAL
+ZONE <- 'X'
+SCORE(ZONE, POINTS, TOTAL, MARK)
+Ki: ZONE, MARK, TOTAL
+Ki: "Eredeti pontérték", POINTS
+
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Zóna            Z               Karakter        I
+Pontérték       P               Egész           I
+Pontszám        T               Egész           I,O
+Jelzés          M               Karakter        O
+Célterületek    ZONES           Karakterhalmaz  M
+Pontértékek     VALUES          Egészhalmaz     M
+
+SCORE(Z, P, T, M)
+ZONES <- ['A'..'C']
+VALUES <- [1..5, 10]
+if (Z IN ZONES) AND (P IN VALUES)
+  T <- T + P
+  M <- '+'
+else
+  M <- '-'
+P <- 0

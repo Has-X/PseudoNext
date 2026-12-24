@@ -1,0 +1,25 @@
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Választás       C               Karakter        M
+Billentyû       K               Karakter        M
+Funkciógomb     SPECIAL         Logikai         M
+
+KEPTORLES
+KARSZIN(9)
+IR("Billentyûpróba", 3, 1)
+NORMALIR
+IR("Kezdés: szóköz", 3, 3)
+VARAKOZAS
+KIIRAS("Válassz: A vagy B", 3, 5, 0)
+C <- JELBE(['A','B'])
+IR("F1: súgó, q: kilépés", 3, 7)
+K <- BILLBE(['q'], [F1], SPECIAL)
+INVERZIR
+if SPECIAL AND (K = F1)
+  IR("Súgó: az A és a B közül választhatsz.", 3, 9)
+  Ki: C, "F1"
+else
+  IR("Kilépés.", 3, 9)
+  Ki: C, K
+NORMALIR
+IR("*", 80, 40)

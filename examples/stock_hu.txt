@@ -1,0 +1,42 @@
+Konstans
+COUNT = 2
+
+Típus
+ITEM Rekord
+  NAME Sztring
+  QTY Egész
+  PRICE Egész
+INVENTORY Egydimenziós ITEM tömb[COUNT]
+
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Készlet         LIST            INVENTORY       M
+Index           I               Egész           M
+Összérték       SUM             Egész           O
+
+LIST[1].NAME <- "Füzet"
+LIST[1].QTY <- 3
+LIST[1].PRICE <- 120
+LIST[2].NAME <- "Toll"
+LIST[2].QTY <- 2
+LIST[2].PRICE <- 80
+SUM <- 0
+for I <- 1, COUNT
+  ADDITEM(LIST[I], SUM)
+Ki: "Összesen", SUM
+
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Áru             P               ITEM            I
+Összeg          S               Egész           I,O
+
+ADDITEM(P, S)
+S <- S + COST(P)
+Ki: P.NAME, COST(P)
+
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Áru             P               ITEM            I
+
+COST(P)
+return P.QTY * P.PRICE

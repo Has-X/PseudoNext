@@ -1,0 +1,18 @@
+Constant
+LIMIT = 205
+SCALE = ((1, 2), (3, 4))
+
+Type
+PAIR Record
+  X Integer
+  Y Integer
+TABLE One dimensional PAIR array[LIMIT]
+
+Description     Identifier      Type            Nature
+________________________________________________________
+Points          ROWS            TABLE           M
+
+ROWS[201].X <- 42
+Write: "Enter a number"
+Read: ROWS[201].Y
+Write: ROWS[201].X + ROWS[201].Y * SCALE[1,2]

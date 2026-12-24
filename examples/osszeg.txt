@@ -1,0 +1,11 @@
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Határ           N               Egész           I
+Számláló        I               Egész           M
+Összeg          S               Egész           O
+
+Be: N
+S <- 0
+for I <- 1, N
+  S <- S + I
+Ki: S

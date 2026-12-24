@@ -1,0 +1,17 @@
+Description     Identifier      Type            Nature
+________________________________________________________
+Score           SCORE           Integer         O
+
+SCORE <- 10
+BONUS(SCORE)
+SCORE <- SCORE + 1
+Write: "Total", SCORE
+
+Description     Identifier      Type            Nature
+________________________________________________________
+Score           N               Integer         I,O
+Bonus           DELTA           Integer         M
+
+BONUS(N)
+DELTA <- 5
+N <- N + DELTA

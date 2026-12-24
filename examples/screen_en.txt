@@ -1,0 +1,25 @@
+Description     Identifier      Type            Nature
+________________________________________________________
+Choice          C               Character       M
+Key             K               Character       M
+Function key    SPECIAL         Logical         M
+
+CLRSCR
+COLOR(9)
+PRINTXY("Keyboard practice", 3, 1)
+NORMAL
+PRINTXY("Press Space to start", 3, 3)
+WAIT
+PRINTXYMC("Choose A or B", 3, 5, 0)
+C <- READCHAR(['A','B'])
+PRINTXY("F1: help, q: quit", 3, 7)
+K <- READKEY(['q'], [F1], SPECIAL)
+INVERSE
+if SPECIAL AND (K = F1)
+  PRINTXY("Help: choose either A or B.", 3, 9)
+  Write: C, "F1"
+else
+  PRINTXY("Goodbye.", 3, 9)
+  Write: C, K
+NORMAL
+PRINTXY("*", 80, 40)

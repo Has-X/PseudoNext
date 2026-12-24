@@ -1,0 +1,42 @@
+Constant
+COUNT = 2
+
+Type
+ITEM Record
+  NAME String
+  QTY Integer
+  PRICE Integer
+INVENTORY One dimensional ITEM array[COUNT]
+
+Description     Identifier      Type            Nature
+________________________________________________________
+Stock           LIST            INVENTORY       M
+Index           I               Integer         M
+Total           SUM             Integer         O
+
+LIST[1].NAME <- "Notebook"
+LIST[1].QTY <- 3
+LIST[1].PRICE <- 120
+LIST[2].NAME <- "Pen"
+LIST[2].QTY <- 2
+LIST[2].PRICE <- 80
+SUM <- 0
+for I <- 1, COUNT
+  ADDITEM(LIST[I], SUM)
+Write: "Total", SUM
+
+Description     Identifier      Type            Nature
+________________________________________________________
+Product         P               ITEM            I
+Running sum     S               Integer         I,O
+
+ADDITEM(P, S)
+S <- S + COST(P)
+Write: P.NAME, COST(P)
+
+Description     Identifier      Type            Nature
+________________________________________________________
+Product         P               ITEM            I
+
+COST(P)
+return P.QTY * P.PRICE

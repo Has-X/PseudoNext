@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+exec xvfb-run -a -s '-screen 0 1440x1000x24' .venv-ide/bin/python -B "$@"

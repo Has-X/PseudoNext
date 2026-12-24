@@ -1,0 +1,36 @@
+Description     Identifier      Type            Nature
+________________________________________________________
+Point value     POINTS          Integer         I
+Total score     TOTAL           Integer         O
+Zone            ZONE            Character       M
+Result          MARK            Character       O
+
+/* A shot is worth 1 to 5 points or 10. A hit earns + and a miss earns -. */
+Read: POINTS
+TOTAL <- 10
+ZONE <- 'B'
+SCORE(ZONE, POINTS, TOTAL, MARK)
+Write: ZONE, MARK, TOTAL
+ZONE <- 'X'
+SCORE(ZONE, POINTS, TOTAL, MARK)
+Write: ZONE, MARK, TOTAL
+Write: "Original point value", POINTS
+
+Description     Identifier      Type            Nature
+________________________________________________________
+Zone            Z               Character       I
+Point value     P               Integer         I
+Total score     T               Integer         I,O
+Result          M               Character       O
+Target zones    ZONES           Character set   M
+Point values    VALUES          Integer set     M
+
+SCORE(Z, P, T, M)
+ZONES <- ['A'..'C']
+VALUES <- [1..5, 10]
+if (Z IN ZONES) AND (P IN VALUES)
+  T <- T + P
+  M <- '+'
+else
+  M <- '-'
+P <- 0

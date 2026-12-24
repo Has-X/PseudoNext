@@ -1,0 +1,14 @@
+/target/
+**/bin/
+**/obj/
+.vs/
+.idea/
+.venv*/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+*.user
+*.log
+.env
+.DS_Store
+/Segedszubrutinok*.txt

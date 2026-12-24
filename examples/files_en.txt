@@ -1,0 +1,32 @@
+Description         Identifier      Type                            Nature
+____________________________________________________________________________
+Text file           F               Textfile                        M
+Integer data        G               Integer element typed file      M
+First side          A               Integer                         M
+Second side         B               Integer                         M
+Binary diagonal     D               Integer                         M
+Text diagonal       E               Integer                         M
+Label               L               String                          M
+
+/* Store the diagonal of a rectangle in two files. */
+A <- 3
+B <- 4
+D <- E <- ROUND(SQRT(A*A + B*B))
+OPEN(F, "diagonal.txt", "O")
+Write F: "Diagonal"
+Write F: E
+CLOSE(F)
+OPEN(G, "sides.bin", "O")
+Write G: A, B, D
+CLOSE(G)
+
+A <- B <- D <- E <- 0
+OPEN(F, "diagonal.txt", "I")
+Read F: L
+Read F: E
+CLOSE(F)
+OPEN(G, "sides.bin", "I")
+Read G: A, B, D
+CLOSE(G)
+Write: L, E
+Write: A, B, D

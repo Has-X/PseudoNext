@@ -1,0 +1,18 @@
+Konstans
+LIMIT = 205
+SCALE = ((1, 2), (3, 4))
+
+Típus
+PAIR Rekord
+  X Egész
+  Y Egész
+TABLE Egydimenziós PAIR tömb[LIMIT]
+
+Funkció         Azonosító       Típus           Jelleg
+________________________________________________________
+Pontok          ROWS            TABLE           M
+
+ROWS[201].X <- 42
+Ki: "Adj meg egy számot!"
+Be: ROWS[201].Y
+Ki: ROWS[201].X + ROWS[201].Y * SCALE[1,2]

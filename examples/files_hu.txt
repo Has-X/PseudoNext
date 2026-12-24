@@ -1,0 +1,32 @@
+Funkció             Azonosító       Típus                           Jelleg
+____________________________________________________________________________
+Szöveges fájl       F               Szövegfájl                      M
+Egész számok        G               Egész elemû típusos fájl        M
+Elsõ oldal          A               Egész                           M
+Második oldal       B               Egész                           M
+Tárolt átló         D               Egész                           M
+Leírt átló          E               Egész                           M
+Felirat             L               Sztring                         M
+
+/* A téglalap átlóját két fájlban is eltároljuk. */
+A <- 3
+B <- 4
+D <- E <- ROUND(SQRT(A*A + B*B))
+NYIT(F, "diagonal.txt", "O")
+Ki F: "Átló"
+Ki F: E
+ZAR(F)
+NYIT(G, "sides.bin", "O")
+Ki G: A, B, D
+ZAR(G)
+
+A <- B <- D <- E <- 0
+NYIT(F, "diagonal.txt", "I")
+Be F: L
+Be F: E
+ZAR(F)
+NYIT(G, "sides.bin", "I")
+Be G: A, B, D
+ZAR(G)
+Ki: L, E
+Ki: A, B, D

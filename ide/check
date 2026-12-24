@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+for suite in test_transport test_ide test_workspace test_visual test_guide test_terminal debug_tests structure_test; do
+    echo "$suite"
+    sh ide/test-x11 "ide/$suite.py"
+done
