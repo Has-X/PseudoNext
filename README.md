@@ -3,7 +3,10 @@
 <p align="center">Write, run and debug pseudocode in Hungarian or English.</p>
 <p align="center"><a href="https://github.com/Has-X/PseudoNext/releases"><b>Download</b></a> · <a href="docs/installers.md">Install</a> · <a href="docs/language.md">Language</a> · <a href="docs/build.md">Build</a> · <a href="docs/hu.md">Magyar</a></p>
 
-![The same three-round scoring program in WinUI on Windows and Qt on Linux](docs/desktop.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/desktop-en-dark.png">
+  <img src="docs/desktop-en-light.png" alt="The same three-round scoring program in WinUI on Windows and Qt on Linux" width="100%">
+</picture>
 
 ## Start the desktop app
 
