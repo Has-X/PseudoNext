@@ -1,6 +1,7 @@
-param([switch]$Capture)
+param([switch]$Capture, [string]$InstallDir)
 $ErrorActionPreference='Stop'
 $dir=Join-Path $PSScriptRoot 'bin\Release\net10.0-windows10.0.26100.0\win-x64'
+if ($InstallDir) { $dir = (Resolve-Path $InstallDir).Path }
 foreach($lang in 'hu','en'){
     $start=Get-Date
     $p=Start-Process -FilePath (Join-Path $dir PseudoNext.exe) -ArgumentList ("--self-test $lang" + $(if($Capture){" --capture"})) -WindowStyle Hidden -PassThru

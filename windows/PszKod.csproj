@@ -18,7 +18,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Content Include="Assets\PszKod.ico;Assets\PszKod.png" CopyToOutputDirectory="PreserveNewest"/>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
     <Content Include="..\target\release\pszkod.exe" Link="engine\pszkod.exe" CopyToOutputDirectory="PreserveNewest"/>
     <Content Include="..\examples\*.txt" Link="examples\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest"/>
   </ItemGroup>

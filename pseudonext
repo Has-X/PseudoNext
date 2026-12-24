@@ -1,4 +1,8 @@
 #!/bin/sh
 set -eu
+# WSLg Wayland can dismiss completion popups before the editor receives input.
+if [ -n "${WSL_INTEROP:-}" ] && [ -n "${DISPLAY:-}" ] && [ -z "${QT_QPA_PLATFORM:-}" ]; then
+    export QT_QPA_PLATFORM=xcb
+fi
 root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 exec "$root/.venv-ide/bin/python" -B "$root/ide/main.py" "$@"

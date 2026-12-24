@@ -1,7 +1,7 @@
 <p align="center"><img src="windows/Assets/PszKod.svg" width="72" alt=""></p>
 <h1 align="center">PseudoNext</h1>
 <p align="center">Write, run and debug Hungarian and English pseudocode.</p>
-<p align="center"><a href="docs/build.md">Build</a> · <a href="docs/compatibility.md">Compatibility</a> · <a href="docs/hu.md">Magyar</a> · <a href="LICENSE">AGPL-3.0-only</a></p>
+<p align="center"><a href="docs/build.md">Build</a> · <a href="docs/installers.md">Installers</a> · <a href="docs/compatibility.md">Compatibility</a> · <a href="docs/hu.md">Magyar</a> · <a href="LICENSE">AGPL-3.0-only</a></p>
 
 PseudoNext opens Windows-1250 pseudocode projects with fixed-width declaration tables. A shared Rust interpreter powers the command line, the WinUI 3 editor on Windows and the Qt 6 editor on Linux.
 

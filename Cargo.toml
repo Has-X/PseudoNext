@@ -9,3 +9,9 @@ repository = "https://github.com/Has-X/PseudoNext"
 [profile.dev]
 debug = 0
 incremental = false
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

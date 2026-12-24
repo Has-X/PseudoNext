@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 set -eu
+# WSLg Wayland can dismiss completion popups before the editor receives input.
+if [ -n "${WSL_INTEROP:-}" ] && [ -n "${DISPLAY:-}" ] && [ -z "${QT_QPA_PLATFORM:-}" ]; then
+    export QT_QPA_PLATFORM=xcb
+fi
 cd "$(dirname "$0")/.."
 prefix="${PSEUDONEXT_WSL_HOME:-$HOME/.local/share/pseudonext}"
 engine="$prefix/target/release/pszkod"

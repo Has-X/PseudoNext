@@ -90,8 +90,10 @@ public sealed partial class MainWindow
             return;
         }
         if (runner is not { } p) return;
-        await p.StandardInput.WriteLineAsync(JsonSerializer.Serialize(value));
-        await p.StandardInput.FlushAsync();
+        // The engine can exit and be disposed before this await resumes.
+        var input = p.StandardInput;
+        input.AutoFlush = true;
+        await input.WriteLineAsync(JsonSerializer.Serialize(value));
     }
 
     Task Interactive() => RunProgram(true);

@@ -12,3 +12,4 @@ __pycache__/
 .env
 .DS_Store
 /Segedszubrutinok*.txt
+/dist/
