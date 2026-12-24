@@ -31,9 +31,22 @@ public sealed partial class MainWindow : Window
         catch (Exception ex) { if (!closed) Notify(ex.Message); }
     }
 
+    static void ApplyWindowMaterial(Window window, Microsoft.UI.Xaml.Controls.Grid surface, bool tabbed)
+    {
+        if (!Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported()) return;
+
+        window.SystemBackdrop = new Microsoft.UI.Xaml.Media.MicaBackdrop
+        {
+            Kind = tabbed ? Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt
+                          : Microsoft.UI.Composition.SystemBackdrops.MicaKind.Base
+        };
+        surface.Background = null;
+    }
+
     public MainWindow()
     {
         InitializeComponent();
+        ApplyWindowMaterial(this, Root, tabbed: true);
         ExtendsContentIntoTitleBar = true;
         AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Tall;
         SetTitleBar(Chrome);

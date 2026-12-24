@@ -17,7 +17,7 @@
     <ListView Grid.Row="1" x:Name="Topics" SelectionMode="Single"/>
 
    </Grid>
-   <ScrollViewer Grid.Column="1" x:Name="Article" HorizontalScrollMode="Disabled">
+   <ScrollViewer Grid.Column="1" x:Name="Article" Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8" Padding="16" HorizontalScrollMode="Disabled">
      <StackPanel VerticalAlignment="Top" Spacing="8" Margin="0,0,8,0">
       <TextBlock x:Name="Heading" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap"/>
       <TextBlock x:Name="Explanation" IsTextSelectionEnabled="True" TextWrapping="Wrap" LineHeight="21"/>

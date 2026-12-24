@@ -75,6 +75,9 @@ public sealed partial class MainWindow
         await Help();
         await Task.Delay(350);
         var first = helpWindow!;
+        check(Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported()
+            ? first.SystemBackdrop is Microsoft.UI.Xaml.Media.MicaBackdrop { Kind: Microsoft.UI.Composition.SystemBackdrops.MicaKind.Base } && helpPage!.Surface.Background == null
+            : first.SystemBackdrop == null && helpPage!.Surface.Background != null, "help Mica or opaque fallback");
         var scale = Root.XamlRoot.RasterizationScale;
         var originalSize = AppWindow.Size;
         first.AppWindow.Resize(new Windows.Graphics.SizeInt32((int)(624 * scale), (int)(540 * scale)));

@@ -40,7 +40,7 @@
         <TextBlock x:Name="ScopeCaption" Style="{ThemeResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="10,8"/>
        </Grid>
       </Grid>
-      <Grid x:Name="EditorHost" Grid.Row="1">
+      <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" x:Name="EditorHost" Grid.Row="1">
        <Grid.Resources>
         <ResourceDictionary>
          <ResourceDictionary.ThemeDictionaries>

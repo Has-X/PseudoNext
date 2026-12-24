@@ -26,6 +26,7 @@ public sealed partial class MainWindow
         var view = new HelpView { RunExample = RunHelp, RequestedTheme = Root.RequestedTheme };
         var window = new Window { Content = view, Title = T("Súgó", "Help") + " — PseudoNext", ExtendsContentIntoTitleBar = true };
         window.AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Tall;
+        ApplyWindowMaterial(window, view.Surface, tabbed: false);
         window.SetTitleBar(view.HelpChrome);
         window.AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "PszKod.ico"));
         var scale = Root.XamlRoot.RasterizationScale;

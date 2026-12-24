@@ -10,7 +10,9 @@ public sealed partial class MainWindow
     async Task TestWorkspace(Action<bool, string> check)
     {
         await Task.Delay(150);
-        check(SystemBackdrop == null && Root.Background != null, "opaque workspace background");
+        check(Microsoft.UI.Composition.SystemBackdrops.MicaController.IsSupported()
+            ? SystemBackdrop is Microsoft.UI.Xaml.Media.MicaBackdrop { Kind: Microsoft.UI.Composition.SystemBackdrops.MicaKind.BaseAlt } && Root.Background == null
+            : SystemBackdrop == null && Root.Background != null, "tabbed Mica or opaque fallback");
         check(Routine.Items.Count == 2 && ScopeSlot.Visibility == Visibility.Visible, "main and routine tabs");
         await commands["outputPanel"]();
         for (int attempt = 0; attempt < 40 && Lower.ActualHeight > 40; attempt++) await Task.Delay(25);

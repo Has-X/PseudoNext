@@ -20,6 +20,8 @@ public sealed partial class HelpView : UserControl
     internal Func<string, string, string, CancellationToken, Task<string>> RunExample = null!;
     string L(string h, string e) => hu ? h : e;
 
+    internal Microsoft.UI.Xaml.Controls.Grid Surface => Page;
+
     public HelpView()
     {
         InitializeComponent();
