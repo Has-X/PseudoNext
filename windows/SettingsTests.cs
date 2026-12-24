@@ -10,11 +10,7 @@ public sealed partial class MainWindow
     async Task TestSettings(Action<bool, string> check)
     {
         check(ExtendsContentIntoTitleBar && Chrome.ActualHeight >= 32 && ReferenceEquals(Chrome.Content, Menus) && FileMenu.Items.Count == 4, "native command title bar");
-        var blue = Windows.UI.Color.FromArgb(255, 0, 80, 224);
-        var teal = Windows.UI.Color.FromArgb(255, 8, 210, 175);
-        check(BrandColor(blue, teal, true) != BrandColor(blue, teal, false) &&
-            BrandColor(blue, teal, true) != BrandColor(blue, blue, true) && BlueStart.Color != BlueEnd.Color,
-            "logo reacts to accent and light or dark theme");
+        check(AppLogo.Source is Microsoft.UI.Xaml.Media.Imaging.BitmapImage bitmap && bitmap.PixelWidth > 0, "title bar logo loaded");
         Pane(false);
         RefreshStructure();
         var size = AppWindow.Size;

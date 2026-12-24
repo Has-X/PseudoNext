@@ -5,10 +5,12 @@
 
 PseudoNext pairs a visual editor for declarations with a code editor for each routine. The Windows app uses WinUI 3 and the Linux app uses Qt 6. Both run the same Rust interpreter as the command line.
 
-![Two teams compete over three rounds. The Qt editor shows a score matrix, nested loops and a change of leader.](docs/structures-en.png)
+![Windows and Linux running the same scoring example in WinUI 3 and Qt 6](docs/desktop.png)
 
 <details>
 <summary>Explore records, functions and the debugger</summary>
+
+![Two teams compete over three rounds. The Qt editor shows a score matrix, nested loops and a change of leader.](docs/structures-en.png)
 
 [Inventory](examples/stock_en.txt) uses a record array and a function to calculate line totals. The running total is passed by reference.
 
@@ -20,10 +22,9 @@ PseudoNext pairs a visual editor for declarations with a code editor for each ro
 
 ## Desktop preview
 
-| Platform | [Download the x64 preview](https://github.com/Has-X/PseudoNext/releases/tag/v0.1.0-preview.1) | Requirements |
-| --- | --- | --- |
-| Windows | Run the `.exe` installer | Includes .NET 10 and WinUI |
-| Linux | Allow execution in file properties, then double-click the AppImage | Python and Qt included. For the older preview archive, see the installation guide. |
+[**Windows x64**](https://github.com/Has-X/PseudoNext/releases/download/v0.1.0-preview.1/PseudoNext-0.1.0-windows-x64.exe) · Open the installer and follow the prompts.
+
+[**Linux x86-64**](https://github.com/Has-X/PseudoNext/releases/download/v0.1.0-preview.1/PseudoNext-x86_64.AppImage) · Allow execution in file properties, then double-click the AppImage.
 
 See the [installation guide](docs/installers.md) for prerequisites and removal, or [build from source](docs/build.md).
 

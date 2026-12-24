@@ -4,10 +4,12 @@
 
 A PseudoNext magyar és angol pszeudokódot futtat. A két nyelv ugyanazt a Rust értelmezőt használja. A programfájlok Windows-1250 kódolásúak.
 
-![Pontverseny két csapattal, egymásba ágyazott ciklusokkal és élő eredménytáblával](structures-hu.png)
+![Ugyanaz a pontverseny Windows és Linux alatt](desktop.png)
 
 <details>
 <summary>Rekordtömbök, alprogramok és hibakeresés</summary>
+
+![Pontverseny két csapattal, egymásba ágyazott ciklusokkal és élő eredménytáblával](structures-hu.png)
 
 A [készletkezelő](../examples/stock_hu.txt) a rekordtömb elemeiből számolja ki az egyes tételek értékét. Az eljárás minden tételnél frissíti a referenciaként átadott végösszeget.
 

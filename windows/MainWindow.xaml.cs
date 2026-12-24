@@ -37,7 +37,6 @@ public sealed partial class MainWindow : Window
         ExtendsContentIntoTitleBar = true;
         AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Tall;
         SetTitleBar(Chrome);
-        SetupBrand();
         Root.SizeChanged += (_, e) =>
         {
             Chrome.Title = e.NewSize.Width < 680 ? "" : "PseudoNext";
