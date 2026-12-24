@@ -10,7 +10,7 @@ mkdir -p "$root/target/release" "$root/windows/Assets" "$root/ide" target/instal
 cp "${CARGO_TARGET_DIR:-target}/release/pszkod" "$root/target/release/"
 cp windows/Assets/PszKod.png "$root/windows/Assets/"
 cp -R examples "$root/"
-cp LICENSE THIRD_PARTY.md pseudonext "$root/"
+cp LICENSE NOTICE THIRD_PARTY.md pseudonext "$root/"
 cp packaging/install.sh "$root/"
 for file in ide/*.py ide/help.json ide/requirements.txt; do
     case "$file" in ide/test_*|ide/structure_test.py|ide/debug_tests.py) continue;; esac

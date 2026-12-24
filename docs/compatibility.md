@@ -8,6 +8,14 @@ Earlier work used functional notes about the historical program, including notes
 
 The repository excludes the historical executable, decompiler output, compiled help, extracted resources, external sample collection, private projects and development logs. Optional tests load external fixtures only from a directory supplied by the tester. The repository contains expected outcomes and the names of those fixtures.
 
+## Source review at `080e0bd`
+
+The review covered 226 distinct Git file contents reachable from seven commits and compared them with 415 files in the local reference collection. No whole-file SHA-256 match was found. For text, a second comparison looked for six consecutive nonblank lines containing at least 110 characters after removing whitespace and folding case. The reference text set included HTML, C, assembly, scripts, Markdown, JSON and plain text. No such block matched.
+
+The review also compared whole-file hashes from the extracted Linux archive and AppImage and the Windows packaging directory. The local distributions matched the GitHub asset digests. The Windows comparison used the build directory, not an independent extraction of the installer.
+
+These checks do not detect all short excerpts, translations, rewritten code or resources embedded in other files. They cannot establish authorship or permission to redistribute third-party dependencies. Keep the reference collection outside Git.
+
 ## Observable behavior
 
 | Area | Current contract |

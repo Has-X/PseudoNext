@@ -6,7 +6,7 @@ base="$HOME/.local"
 mkdir -p "$base/opt" "$base/bin" "$base/share/applications"
 dest=$(mktemp -d "$base/opt/pseudonext.XXXXXXXX")
 trap 'rm -rf "$dest"' EXIT
-cp -R ide windows examples target LICENSE THIRD_PARTY.md pseudonext "$dest/"
+cp -R ide windows examples target LICENSE NOTICE THIRD_PARTY.md pseudonext "$dest/"
 python3 -m venv "$dest/.venv-ide"
 "$dest/.venv-ide/bin/python" -m pip install --disable-pip-version-check -r "$dest/ide/requirements.txt"
 "$dest/pseudonext" --help >/dev/null

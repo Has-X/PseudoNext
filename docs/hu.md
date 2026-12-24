@@ -1,6 +1,6 @@
 <p align="center"><img src="../windows/Assets/PszKod.png" width="116" alt=""></p>
 <h1 align="center">PseudoNext</h1>
-<p align="center"><a href="https://github.com/Has-X/PseudoNext/releases/tag/v0.1.0-preview.1">Előzetes kiadás letöltése</a> · <a href="../README.md">English</a> · <a href="installers.md">Telepítés</a> · <a href="build.md">Fordítás</a></p>
+<p align="center"><a href="https://github.com/Has-X/PseudoNext/releases">Letöltés</a> · <a href="../README.md">English</a> · <a href="installers.md">Telepítés</a> · <a href="language.md">Nyelvi útmutató</a> · <a href="build.md">Fordítás</a></p>
 
 A PseudoNext magyar és angol pszeudokódot futtat. A két nyelv ugyanazt a Rust értelmezőt használja. A programfájlok Windows-1250 kódolásúak.
 
@@ -32,10 +32,16 @@ Ha forrásból dolgozol, a [fordítás](build.md) után Windowson húzz egy vagy
 3. Indítsd el a hibakeresést. Lépj be az eljárásba, majd figyeld meg az `N` paramétert.
 4. Az eljárás 10-ről 15-re növeli a pontszámot. A főprogram még egyet hozzáad, így a kimenet `Összesen 16`.
 
-A képen látható állapothoz a hívás előtt írd át a hibakeresőben a `SCORE` értékét 11-re. Így a program végén az `Összesen 17` jelenik meg.
+A hibakeresőről készült képen látható állapothoz a hívás előtt írd át a hibakeresőben a `SCORE` értékét 11-re. Így a program végén az `Összesen 17` jelenik meg.
 
 ## Szerkesztés
 
 A Szerkezet panelen szerkesztheted a változókat, a konstansokat és a saját típusokat. A Ctrl+A az aktuális programrészt jelöli ki. A Nézet menüben a teljes fájlra válthatsz. A hibakereső és a diagnosztika a teljes fájl sorszámait használja.
 
 A Ctrl+B az oldalsávot, a Ctrl+J az alsó panelt kapcsolja. A Beállításokban munkaterületenként megadhatod, hogy mely fülek jelenjenek meg. Az F1 külön ablakban nyitja meg a kereshető súgót.
+
+## Példák
+
+A [pontverseny](../examples/structures_hu.txt) kétdimenziós tömbben tárolja az eredményeket. A [célbadobás](../examples/parameters_hu.txt) halmazokkal ellenőrzi a találatot. Próbáld ki 5 és 6 ponttal, majd figyeld meg, melyik feltétel változik.
+
+A projekt licence a [GNU AGPL 3. vagy későbbi verziója](../NOTICE).

@@ -28,6 +28,7 @@ Name: "hungarian"; MessagesFile: "compiler:Languages\Hungarian.isl"
 [Files]
 Source: "{#Payload}\*"; DestDir: "{app}"; Excludes: "*.log,*.pdb"; Flags: ignoreversion recursesubdirs
 Source: "..\LICENSE"; DestDir: "{app}"
+Source: "..\NOTICE"; DestDir: "{app}"
 Source: "..\THIRD_PARTY.md"; DestDir: "{app}"
 
 [Icons]

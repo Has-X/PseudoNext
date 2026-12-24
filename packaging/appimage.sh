@@ -12,7 +12,7 @@ python -m PyInstaller --name PseudoNext --onedir --noupx --add-data "$(pwd)/ide/
 app="$stage/PseudoNext"
 mkdir -p "$app/windows/Assets" "$app/target/release" target/installers
 cp "${CARGO_TARGET_DIR:-target}/release/pszkod" "$app/target/release/"
-cp -R examples LICENSE THIRD_PARTY.md "$app/"
+cp -R examples LICENSE NOTICE THIRD_PARTY.md "$app/"
 cp windows/Assets/PszKod.png "$app/windows/Assets/"
 cd "$app"
 ln -s windows/Assets/PszKod.png pseudonext.png
