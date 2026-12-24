@@ -1,4 +1,4 @@
-<Window x:Class="PszKod.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Window xmlns:local="using:PszKod" x:Class="PszKod.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
  <Grid Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" x:Name="Root" RowDefinitions="Auto,Auto,*,Auto" Padding="16,0,16,8" RowSpacing="6">
   <TitleBar x:Name="Chrome" Title="PseudoNext" Margin="-16,0,-16,0">
    <TitleBar.LeftHeader>
@@ -172,7 +172,7 @@
         <TreeView x:Name="Vars" MinHeight="90" MaxHeight="310" SelectionMode="Single" CanDragItems="False" CanReorderItems="False" AllowDrop="False">
          <TreeView.ItemTemplate>
           <DataTemplate x:DataType="TreeViewNode">
-           <TreeViewItem Content="{x:Bind Content}" HorizontalContentAlignment="Stretch"/>
+           <TreeViewItem Content="{x:Bind local:MainWindow.TreeContent(Content)}" HorizontalContentAlignment="Stretch"/>
           </DataTemplate>
          </TreeView.ItemTemplate>
         </TreeView>

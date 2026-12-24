@@ -76,6 +76,31 @@ public sealed partial class MainWindow
         }
     }
 
+    // TreeView can bind a new container before releasing the previous one.
+    // Share the data across containers, never a parented XAML element.
+    sealed class VariableItem(MainWindow owner, DebugVariable value, bool readOnly)
+    {
+        public DebugVariable Current { get; private set; } = value;
+        public WeakReference<Grid>? View { get; private set; }
+
+        public Grid CreateView()
+        {
+            var row = owner.VariableRow(Current, readOnly);
+            View = new(row);
+            return row;
+        }
+
+        public void Update(DebugVariable next)
+        {
+            Current = next;
+            if (View != null && View.TryGetTarget(out var row))
+                owner.UpdateRow(row, next, readOnly);
+        }
+    }
+
+    public static object TreeContent(object content) =>
+        content is VariableItem item ? item.CreateView() : content;
+
     Grid VariableRow(DebugVariable v, bool readOnly)
     {
         var mono = new FontFamily("Cascadia Mono, Consolas");
@@ -246,10 +271,10 @@ public sealed partial class MainWindow
                     node = null;
                 }
                 else if (b.Variable is { } v && v.Value != old.Variable?.Value)
-                    UpdateRow((Grid)node.Content, v, b.ReadOnly);
+                    ((VariableItem)node.Content).Update(v);
             }
             bool added = node == null;
-            node ??= new TreeViewNode { Content = b.Variable is { } variable ? VariableRow(variable, b.ReadOnly) : row.Title };
+            node ??= new TreeViewNode { Content = b.Variable is { } variable ? new VariableItem(this, variable, b.ReadOnly) : row.Title };
             branches[node] = b;
             if (row.Children != null || node.Children.Count > 0) ApplyRows(node.Children, row.Children ?? []);
             node.HasUnrealizedChildren = row.Children == null && b.Reference > 0 && b.Count > 0;
@@ -327,7 +352,7 @@ public sealed partial class MainWindow
             check(Vars.RootNodes[0] == root && Vars.SelectedNode == selected && ReferenceEquals(content, selected.Content),
                 "F10 preserves tree, selection and row");
             check(SelectedVariable?.Value == "10" && SelectedVariable.Parent != previousParent &&
-                AutomationProperties.GetName((Grid)content).Contains("10"), "F10 fresh DAP handles and displayed value");
+                content is VariableItem item && item.View != null && item.View.TryGetTarget(out var view) && AutomationProperties.GetName(view).Contains("10"), "F10 fresh DAP handles and displayed value");
         };
     }
 
@@ -361,7 +386,7 @@ public sealed partial class MainWindow
         check(TreeReady && Vars.RootNodes.Count == 2, "debug scopes");
         var limit = FindNode("LIMIT");
         await SelectNode(limit);
-        check(limit.Content is Grid g && AutomationProperties.GetName(g).Contains("205") &&
+        check(limit.Content is VariableItem data && data.View != null && data.View.TryGetTarget(out var g) && AutomationProperties.GetName(g).Contains("205") &&
             branches[limit].Variable!.Value == "205" && SelectedVariable == null && !Set.IsEnabled && !Value.IsEnabled &&
             VariableEdit.Visibility == Visibility.Collapsed, "constant read-only");
         var scale = FindNode("SCALE");

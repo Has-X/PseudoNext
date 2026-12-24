@@ -418,6 +418,26 @@ public sealed partial class MainWindow
                 await Run(); Check(Output.Text.Trim().EndsWith(total + " 520"), "reopened sample executed");
             }
             finally { File.Delete(textFile); }
+            Sample(1);
+            await Click("debug");
+            await At(15);
+            var locals = Vars.RootNodes[0];
+            var matrix = locals.Children[0];
+            Vars.Expand(matrix);
+            await Wait(() => matrix.Children.Count > 0, "expand points matrix");
+            for (int repeat = 0; repeat < 5; repeat++)
+            {
+                Vars.SelectedNode = locals;
+                Vars.Collapse(locals);
+                await Task.Delay(60);
+                Vars.Expand(locals);
+                await Task.Delay(80);
+            }
+            Check(locals.IsExpanded && matrix.Children.Count > 0 && TreeReady, "reopen locals with expanded matrix");
+            await Click("next");
+            await At(16);
+            await Click("stop");
+            await Wait(() => phase == "idle", "stop after reopening locals");
             Sample(6); Watch.Text = "ROWS[201].X";
             await Click("debug"); await At(15);
             await Click("next"); await At(16);
