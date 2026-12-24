@@ -14,9 +14,13 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets\PszKod.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PublishTrimmed Condition="'$(CompactInstaller)' == 'true'">true</PublishTrimmed>
+    <JsonSerializerIsReflectionEnabledByDefault Condition="'$(CompactInstaller)' == 'true'">true</JsonSerializerIsReflectionEnabledByDefault>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Protocol requests use anonymous types serialized through reflection. -->
+    <TrimmerRootAssembly Include="PseudoNext" Condition="'$(CompactInstaller)' == 'true'" />
     <Content Include="Assets\PszKod.ico;Assets\PszKod.png" CopyToOutputDirectory="PreserveNewest"/>
     <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
     <Content Include="..\target\release\pszkod.exe" Link="engine\pszkod.exe" CopyToOutputDirectory="PreserveNewest"/>

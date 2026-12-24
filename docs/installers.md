@@ -14,6 +14,12 @@ To build from a checkout, use the [Windows build prerequisites](build.md) and In
 
 Pass `-Compiler` with the full path to ISCC.exe for a portable toolchain. The script publishes under a unique target directory so a running development session can stay open. It includes the compiled XAML and resource index explicitly. To check a disposable installation on an interactive desktop, run `.\windows\test.ps1 -InstallDir "path-to-installation"` and check for PASS in both logs.
 
+### Compact Windows build
+
+The packaging script enables .NET trimming for the installer only. Use .NET SDK 10.0.405 for the checked-in linker version. The packaging restore uses `windows/packages.compact.lock.json` so regular development builds keep their original dependency graph. When upgrading the SDK, review the linker version and refresh the packaging lock separately.
+
+The IDE assembly is preserved because the LSP and DAP transports serialize anonymous objects. Check IL2026 and IL2104 warnings after SDK changes. Exercise preferences, terminal input, completion, file dialogs and debugging on the installed build in both languages. Compare sizes on a fresh install. Uninstall the earlier preview before switching to the compact build so obsolete runtime files do not remain in the application folder.
+
 ## Linux
 
 Use a graphical x86-64 Linux session with Python 3.11–3.14, venv, pip and the Qt platform libraries. The installer downloads PySide6 Essentials and Shiboken unless cached. It does not need root.
