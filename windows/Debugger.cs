@@ -101,7 +101,6 @@ internal sealed class DebugSession : IDisposable
         this.path = Path.GetFullPath(path);
         var initial = lines.ToArray();
         var initialConditions = new Dictionary<int, string>(conditions);
-        Phase?.Invoke("running");
         await wire.Request("initialize", new
         {
             adapterID = "pszkod",

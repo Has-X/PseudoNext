@@ -30,13 +30,15 @@ public sealed partial class MainWindow
 
 public sealed partial class SyntaxEditor
 {
+    static readonly Windows.UI.ViewManagement.AccessibilitySettings PreviewAccessibility = new();
+
     // Reuse the editor tokenizer and its contrast palettes. Group equal inks so
     // a large rename preview needs only a handful of WinUI text highlighters.
     internal static void HighlightPreview(TextBlock block, bool diff)
     {
         block.TextHighlighters.Clear();
         var text = block.Text;
-        if (string.IsNullOrEmpty(text) || new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast) return;
+        if (string.IsNullOrEmpty(text) || PreviewAccessibility.HighContrast) return;
         var theme = block.ActualTheme;
         var pens = new Dictionary<Color, TextHighlighter>();
         void Mark(int offset, int length, Color color)

@@ -8,7 +8,7 @@ from pathlib import Path
 
 from editor import Syntax
 from icons import icon
-from PySide6.QtCore import QProcess, Qt, QTimer
+from PySide6.QtCore import QEvent, QProcess, Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -165,6 +165,19 @@ class Guide(QDialog):
 
     def t(self, hu, en):
         return en if self.locale.currentIndex() else hu
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QEvent.PaletteChange and hasattr(self, "syntax"):
+            self.syntax.recolor(self.source.palette())
+            self.run.setIcon(icon("run", self.palette().highlightedText().color().name()))
+
+    def apply_theme(self):
+        from appearance import dress
+
+        dress(self)
+        self.syntax.recolor(self.source.palette())
+        self.run.setIcon(icon("run", self.palette().highlightedText().color().name()))
 
     def translate(self):
         self.lang = self.t("Hu", "En")

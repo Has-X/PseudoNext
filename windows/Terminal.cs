@@ -56,6 +56,7 @@ public sealed partial class MainWindow
     int debugRequest;
     void ShowPrompt(string type, bool drew)
     {
+        EnsureRunningChrome();
         request = type; requests++; CollapseOutput.IsEnabled = false;
         Prompt.Text = ReadingKey ? T("Billentyű", "Key") : T("Bemenet", "Input");
         Reply.PlaceholderText = ReadingKey ? T("Nyomj le egy billentyűt", "Press a key") : T("Írj be egy sort, majd Enter", "Type a line and press Enter");
@@ -68,9 +69,12 @@ public sealed partial class MainWindow
 
     void FinishTerminal()
     {
-        live = false; request = ""; debugRequest = 0; CollapseOutput.IsEnabled = true;
-        Reply.Text = "";
-        TerminalBar.Visibility = Visibility.Collapsed;
+        if (!live && request == "" && debugRequest == 0 && TerminalBar.Visibility == Visibility.Collapsed && temporaryOutputRatio == null)
+            return;
+        live = false; request = ""; debugRequest = 0;
+        if (!CollapseOutput.IsEnabled) CollapseOutput.IsEnabled = true;
+        if (Reply.Text.Length != 0) Reply.Text = "";
+        if (TerminalBar.Visibility != Visibility.Collapsed) TerminalBar.Visibility = Visibility.Collapsed;
         TemporaryOutput(null);
     }
 
@@ -113,7 +117,7 @@ public sealed partial class MainWindow
                 Notify(T("A főprogram még üres.", "The main program is empty."), Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational);
                 return;
             }
-            var input = Prepare(liveOnly);
+            var input = Prepare(liveOnly, deferClear: true);
             p.StartInfo = new ProcessStartInfo(Engine)
             {
                 UseShellExecute = false,
@@ -140,14 +144,19 @@ public sealed partial class MainWindow
             string colors = "";
             void Flush()
             {
-                if (liveOnly && output.Length > 100_000) { output.Remove(0, output.Length - 100_000); rendered = -1; }
+                if (output.Length > 100_000) { output.Remove(0, output.Length - 100_000); rendered = -1; }
                 if (output.Length != rendered)
                 {
+                    runOutputPending = false;
                     rendered = output.Length;
-                    Output.Text = output.ToString();
-                    Output.Select(Output.Text.Length, 0);
+                    string text = output.ToString().ReplaceLineEndings("\r");
+                    if (Output.Text != text)
+                    {
+                        Output.Text = text;
+                        Output.Select(text.Length, 0);
+                    }
                 }
-                if (screen != null) { PaintFrame(screen, colors); screen = null; }
+                if (screen != null) { runOutputPending = false; PaintFrame(screen, colors); screen = null; }
                 clock.Restart();
             }
             while (runner == p && await p.StandardOutput.ReadLineAsync() is { } line)
@@ -181,6 +190,9 @@ public sealed partial class MainWindow
             var err = await stderr;
             if (runner != p) return;
             Flush();
+            if (output.Length == 0 && Output.Text.Length != 0) Output.Text = "";
+            if (!drew && Display.Text.Length != 0) PaintFrame("", "");
+            runOutputPending = false;
             if (!ReportRun(err, p.ExitCode))
             {
                 bool noOutput = Output.Text.Length == 0 && Display.Text.Length == 0;

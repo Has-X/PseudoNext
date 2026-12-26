@@ -6,6 +6,7 @@ namespace PszKod;
 public sealed partial class MainWindow
 {
     readonly MenuFlyoutItem TerminalRun = new() { Icon = Glyph("\uE756"), KeyboardAcceleratorTextOverride = "Ctrl+Enter" };
+    readonly List<Control> editItems = [];
 
     event Action? ViewChanged;
 
@@ -38,6 +39,7 @@ public sealed partial class MainWindow
                 Editor.Focus(FocusState.Programmatic);
                 if (redo) Editor.Redo(); else Editor.Undo();
             };
+            editItems.Add(item);
             EditMenu.Items.Insert(0, item);
         }
         EditMenu.Items.Insert(0, new MenuFlyoutSeparator());

@@ -44,7 +44,18 @@ public sealed partial class SyntaxEditor : UserControl
         // Store only plain-text deltas so Ctrl+Z never just reverts a colour.
         Doc.UndoLimit = 0;
         box.TextChanged += (_, _) => Changed();
-        box.SelectionChanged += (_, _) => { if (!painting && !rendering) { InvalidateLines(); SelectionChanged?.Invoke(this, EventArgs.Empty); } };
+        int lastSelectionLine = -1;
+        box.SelectionChanged += (_, _) =>
+        {
+            if (painting || rendering) return;
+            int line = DisplayLine;
+            if (line != lastSelectionLine || markers.Count == 0)
+            {
+                lastSelectionLine = line;
+                InvalidateLines();
+            }
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        };
         box.Paste += async (_, e) =>
         {
             e.Handled = true;
@@ -113,7 +124,6 @@ public sealed partial class SyntaxEditor : UserControl
             if (value == box.IsReadOnly) return;
             if (value) Paint();
             box.IsReadOnly = value;
-            if (!value) Schedule();
         }
     }
     // All callers (LSP, DAP, forms, save and undo) address the whole source.

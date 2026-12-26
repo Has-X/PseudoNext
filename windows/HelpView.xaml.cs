@@ -25,6 +25,7 @@ public sealed partial class HelpView : UserControl
     public HelpView()
     {
         InitializeComponent();
+        Topics.ItemContainerTransitions = new Microsoft.UI.Xaml.Media.Animation.TransitionCollection();
         CodeHost.Content = MainWindow.CodeBlock(code);
         code.TextWrapping = TextWrapping.NoWrap;
         Locale.ItemsSource = new[] { "Magyar", "English" };

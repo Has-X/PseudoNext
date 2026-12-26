@@ -37,7 +37,7 @@ public sealed partial class MainWindow
         }
         ClearMenu(Display, () => PaintFrame("", ""));
         ClearMenu(Output, () => Output.Text = "");
-        Root.ActualThemeChanged += (_, _) => PaintFrame(Display.Text, current.Colors);
+        Root.ActualThemeChanged += (_, _) => PaintFrame(Display.Text, current.Colors, force: true);
     }
 
     void UpdatePosition()
@@ -77,13 +77,19 @@ public sealed partial class MainWindow
     static readonly int[] LightInk = [0,0x000080,0x006134,0x1d7194,0x840000,0x830080,0x796100,0x686868,
         0x494949,0x004bd7,0x00852c,0x007e89,0xcc1919,0xac1396,0x936a00];
 
-    void PaintFrame(string text, string colors)
+    ElementTheme? frameTheme;
+    string? renderedFrameColors;
+    void PaintFrame(string text, string colors, bool force = false)
     {
+        var theme = Root.ActualTheme;
+        if (!force && Display.Text == text && renderedFrameColors == colors && frameTheme == theme) return;
         current.Colors = colors;
+        renderedFrameColors = colors;
+        frameTheme = theme;
         Display.TextHighlighters.Clear();
         Display.Text = text;
         if (colors.Length != 3200) return;
-        var palette = Root.ActualTheme == ElementTheme.Dark ? DarkInk : LightInk;
+        var palette = theme == ElementTheme.Dark ? DarkInk : LightInk;
         var pens = new TextHighlighter?[palette.Length];
         for (int i = 0; i < colors.Length;)
         {

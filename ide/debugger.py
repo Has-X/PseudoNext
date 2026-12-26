@@ -50,6 +50,7 @@ class DebugPanel(QWidget):
         self._prompt_id = None
         self._expanded = set()
         self._selected = None
+        self._frame_key = None
         self._ready = False
         self._epoch = 0
         self._path = ""
@@ -340,6 +341,7 @@ class DebugPanel(QWidget):
         self._invalidate()
         self._expanded.clear()
         self._selected = None
+        self._frame_key = None
         # Removing the selected caller would otherwise select a different
         # frame and request its locals after the interpreter has resumed.
         with QSignalBlocker(self.stack):
@@ -390,9 +392,13 @@ class DebugPanel(QWidget):
         ):
             return
         frame = item.data(0, _ROLE)
-        if self.frame_id != frame["id"]:
+        row = self.stack.indexOfTopLevelItem(item)
+        depth = self.stack.topLevelItemCount() - row if row >= 0 else 0
+        frame_key = (frame["name"], depth)
+        if self._frame_key != frame_key:
             self._expanded.clear()
             self._selected = None
+            self._frame_key = frame_key
         self.frame_id = frame["id"]
         self.location.emit(frame["line"])
         self._refresh()
@@ -416,17 +422,28 @@ class DebugPanel(QWidget):
             scopes = [s for s in data.get("scopes", []) if s.get("namedVariables", 1)]
             if not scopes:
                 self.variables.clear()
-            for index, scope in enumerate(scopes):
-                count = scope.get("namedVariables")
-                ref = scope["variablesReference"]
-                kind = scope.get("presentationHint", "locals")
-                if len(scopes) == 1 and kind == "locals" and (count or 0) <= _PAGE:
+                return
+            self.variables.setUpdatesEnabled(False)
+            try:
+                if (
+                    len(scopes) == 1
+                    and scopes[0].get("presentationHint", "locals") == "locals"
+                    and (scopes[0].get("namedVariables") or 0) <= _PAGE
+                ):
                     # A watch can prompt an immediate edit. Publish it only after
                     # the corresponding locals have current DAP references.
-                    self._load(parent, ref, count, on_loaded=refresh_watches)
+                    self._load(
+                        parent,
+                        scopes[0]["variablesReference"],
+                        scopes[0].get("namedVariables"),
+                        on_loaded=refresh_watches,
+                    )
                     return
-                else:
-                    self._trim(parent, len(scopes))
+                self._trim(parent, len(scopes))
+                for index, scope in enumerate(scopes):
+                    count = scope.get("namedVariables")
+                    ref = scope["variablesReference"]
+                    kind = scope.get("presentationHint", "locals")
                     fresh = not parent.child(index) or parent.child(index).text(0) != scope["name"]
                     root = self._row(parent, index, scope["name"])
                     self._display(
@@ -436,6 +453,8 @@ class DebugPanel(QWidget):
                     )
                     if fresh:
                         root.setExpanded(True)
+            finally:
+                self.variables.setUpdatesEnabled(True)
 
             refresh_watches()
 
@@ -478,11 +497,18 @@ class DebugPanel(QWidget):
     def _display(self, item, data, parent_ref=None, readonly=False):
         readonly |= "readOnly" in data.get("presentationHint", {}).get("attributes", [])
         value = data.get("value", data.get("result", ""))
+        kind = data.get("type", "")
         ref = data.get("variablesReference", 0)
-        item.setText(1, value)
-        item.setText(2, data.get("type", ""))
+        if item.text(1) != value:
+            item.setText(1, value)
+        if item.text(2) != kind:
+            item.setText(2, kind)
         for col in range(3):
-            item.setToolTip(col, item.text(col))
+            text = item.text(col)
+            if col == 0 and readonly:
+                text += self._label(" (read-only)", " (csak olvasható)")
+            if item.toolTip(col) != text:
+                item.setToolTip(col, text)
         item.setData(
             0,
             _ROLE,
@@ -500,11 +526,9 @@ class DebugPanel(QWidget):
             item.takeChildren()
         if not ref:
             item.setExpanded(False)
-        item.setChildIndicatorPolicy(
-            _INDICATOR.ShowIndicator if ref else _INDICATOR.DontShowIndicator
-        )
-        if readonly:
-            item.setToolTip(0, item.text(0) + self._label(" (read-only)", " (csak olvasható)"))
+        indicator = _INDICATOR.ShowIndicator if ref else _INDICATOR.DontShowIndicator
+        if item.childIndicatorPolicy() != indicator:
+            item.setChildIndicatorPolicy(indicator)
         if item.treeWidget() is self.variables:
             path = self._path_of(item)
             if path in self._expanded:

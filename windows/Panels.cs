@@ -104,7 +104,7 @@ public sealed partial class MainWindow
         };
         TerminalBar.RegisterPropertyChangedCallback(UIElement.VisibilityProperty, (_, _) =>
         {
-            if (TerminalBar.Visibility == Visibility.Visible)
+            if (TerminalBar.Visibility == Visibility.Visible && showCompactSide)
             {
                 showCompactSide = false;
                 ApplyPanels();
@@ -140,6 +140,7 @@ public sealed partial class MainWindow
 
     void TemporaryOutput(double? ratio)
     {
+        if (temporaryOutputRatio == ratio) return;
         temporaryOutputRatio = ratio;
         ApplyPanels();
     }
@@ -181,7 +182,8 @@ public sealed partial class MainWindow
         AdaptCommands(WorkspaceGrid.ActualWidth - width - (docked ? 14 : 0));
         if (col.Width.Value != width) col.Width = new GridLength(width);
         height = outputHidden ? 38 : BoundPanel(false, height);
-        Lower.RowDefinitions[1].Height = outputHidden ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        var rowHeight = outputHidden ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        if (Lower.RowDefinitions[1].Height != rowHeight) Lower.RowDefinitions[1].Height = rowHeight;
         if (Lower.Height != height) Lower.Height = height;
     }
 

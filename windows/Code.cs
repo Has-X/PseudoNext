@@ -16,8 +16,8 @@ public sealed partial class MainWindow
     {
         ViewLabel();
         bool picker = !Editor.FullSource;
-        Routine.IsHitTestVisible = phase == "idle";
-        Routine.IsTabStop = phase == "idle";
+        Routine.IsHitTestVisible = uiPhase == "idle";
+        Routine.IsTabStop = uiPhase == "idle";
         ScopeSlot.Visibility = Editor.FullSource || outline.Scopes.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         Routine.Visibility = picker ? Visibility.Visible : Visibility.Collapsed;
         ScopeCaption.Visibility = picker ? Visibility.Collapsed : Visibility.Visible;
@@ -46,6 +46,7 @@ public sealed partial class MainWindow
             Localize(() => item.Text = label());
             item.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = key, Modifiers = mod });
             item.Click += async (_, _) => await Guard(() => Assist(id));
+            if (id is "complete" or "rename" or "format") editItems.Add(item);
             (id is "definition" or "references" ? SearchMenu : EditMenu).Items.Add(item);
         }
         var c = VirtualKeyModifiers.Control;
@@ -111,20 +112,30 @@ public sealed partial class MainWindow
 
     bool TabEnabled(int i) => i switch
     {
-        4 => phase == "idle" && (prefs.HiddenPanels & 4) == 0,
+        4 => (prefs.HiddenPanels & 4) == 0,
         3 => (prefs.HiddenPanels & 8) == 0,
         1 => (prefs.HiddenPanels & 16) == 0,
         2 => (prefs.HiddenPanels & 32) == 0,
         _ => true
     };
 
+    bool updatingInputTab;
     void UpdateInputTab()
     {
-        if (tabs.Count < 5) return;
-        if (phase != "idle" && tab == 4) { Tab(0, false); return; }
-        // Explicit commands can temporarily show their result until the user leaves it.
-        for (int n = 0; n < tabs.Count; n++)
-            tabHosts[n].Visibility = n == tab || TabEnabled(n) ? Visibility.Visible : Visibility.Collapsed;
+        if (tabs.Count < 5 || updatingInputTab) return;
+        updatingInputTab = true;
+        try
+        {
+            tabs[4].IsEnabled = uiPhase == "idle";
+            if (uiPhase != "idle" && tab == 4) { Tab(0, false); return; }
+            // Explicit commands can temporarily show their result until the user leaves it.
+            for (int n = 0; n < tabs.Count; n++)
+            {
+                var visibility = n == tab || TabEnabled(n) ? Visibility.Visible : Visibility.Collapsed;
+                if (tabHosts[n].Visibility != visibility) tabHosts[n].Visibility = visibility;
+            }
+        }
+        finally { updatingInputTab = false; }
     }
 
     void SetResultTabLabels()
@@ -143,35 +154,50 @@ public sealed partial class MainWindow
         Set(1, T("Hibák", "Problems") + (problemRows.Length == 0 ? "" : $" ({problemRows.Length})"), "\uE7BA");
         Set(2, T("Hivatkozások", "References"), "\uE71B");
     }
+    int? renderedTab;
+    Place[]? listedLinks;
     void Tab(int i, bool reveal = true)
     {
         if (!reveal && !TabEnabled(i)) i = 0;
         if (reveal && outputHidden) ToggleOutput(false);
-        Inputs.Visibility = i == 4 ? Visibility.Visible : Visibility.Collapsed;
+        bool changed = renderedTab != i;
         tab = i;
+        renderedTab = i;
         UpdateInputTab();
-        if (tabs[i].IsLoaded) tabs[i].StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
-        TerminalBar.Visibility = live && request != "" ? Visibility.Visible : Visibility.Collapsed;
-        for (int n = 0; n < tabs.Count; n++)
+        var terminalVisibility = live && request != "" ? Visibility.Visible : Visibility.Collapsed;
+        if (TerminalBar.Visibility != terminalVisibility) TerminalBar.Visibility = terminalVisibility;
+        if (changed)
         {
-            marks[n].Opacity = i == n ? 1 : 0;
-            tabs[n].FontWeight = i == n ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
-            Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(tabs[n], i == n ? T("Kijelölve", "Selected") : "");
+            if (tabs[i].IsLoaded) tabs[i].StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false });
+            for (int n = 0; n < tabs.Count; n++)
+            {
+                marks[n].Opacity = i == n ? 1 : 0;
+                tabs[n].FontWeight = i == n ? Microsoft.UI.Text.FontWeights.SemiBold : Microsoft.UI.Text.FontWeights.Normal;
+                Microsoft.UI.Xaml.Automation.AutomationProperties.SetItemStatus(tabs[n], i == n ? T("Kijelölve", "Selected") : "");
+            }
+            Inputs.Visibility = i == 4 ? Visibility.Visible : Visibility.Collapsed;
+            DisplayPanel.Visibility = i == 3 ? Visibility.Visible : Visibility.Collapsed;
+            ProblemPanel.Visibility = i == 1 ? Visibility.Visible : Visibility.Collapsed;
+            Results.Visibility = i == 2 ? Visibility.Visible : Visibility.Collapsed;
+            Output.Visibility = i == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
-        DisplayPanel.Visibility = i == 3 ? Visibility.Visible : Visibility.Collapsed;
-        ProblemPanel.Visibility = i == 1 ? Visibility.Visible : Visibility.Collapsed;
-        Results.Visibility = i == 2 ? Visibility.Visible : Visibility.Collapsed;
-        Output.Visibility = i == 0 ? Visibility.Visible : Visibility.Collapsed;
         UpdateResultList();
     }
     void UpdateResultList()
     {
-        Results.ItemsSource = tab == 2 ? links.Select(x =>
+        if (tab != 2)
+        {
+            if (Results.ItemsSource != null) { Results.ItemsSource = null; listedLinks = null; }
+            return;
+        }
+        if (listedLinks != null && ReferenceEquals(listedLinks, links) && Results.ItemsSource != null) return;
+        listedLinks = links;
+        Results.ItemsSource = links.Select(x =>
         {
             var block = CodeBlock(new TextBlock { Text = $"{x.Line}:{x.Column}   {x.Message}" }, selectable: false);
             block.Tag = x;
             return block;
-        }).ToArray() : null;
+        }).ToArray();
     }
     void Jump(Place p)
     {
@@ -218,7 +244,8 @@ public sealed partial class MainWindow
                     Content = input,
                     XamlRoot = Root.XamlRoot,
                     PrimaryButtonText = T("Előnézet", "Preview"),
-                    CloseButtonText = T("Mégse", "Cancel")
+                    CloseButtonText = T("Mégse", "Cancel"),
+                    DefaultButton = ContentDialogButton.Primary
                 };
                 dialog.Opened += (_, _) => { input.SelectAll(); opened?.Invoke(dialog); };
                 if (await ShowDialog(dialog) != ContentDialogResult.Primary || !Fresh()) return;
@@ -238,7 +265,8 @@ public sealed partial class MainWindow
                         Content = Review(plan),
                         Title = T("Átnevezés előnézete", "Rename preview"),
                         PrimaryButtonText = T("Átnevezés", "Rename"),
-                        CloseButtonText = T("Mégse", "Cancel")
+                        CloseButtonText = T("Mégse", "Cancel"),
+                        DefaultButton = ContentDialogButton.Primary
                     };
                     confirm.Opened += (_, _) => opened?.Invoke(confirm);
                     if (await ShowDialog(confirm) != ContentDialogResult.Primary) return;

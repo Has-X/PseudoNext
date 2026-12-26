@@ -189,7 +189,8 @@ public sealed partial class MainWindow
             Content = new ScrollViewer { Content = panel, MaxHeight = 520 },
             Title = create ? T("Új alprogram", "New routine") : T("Alprogram szerkesztése", "Edit routine"),
             PrimaryButtonText = create ? T("Létrehozás", "Create") : T("Alkalmaz", "Apply"),
-            CloseButtonText = T("Mégse", "Cancel")
+            CloseButtonText = T("Mégse", "Cancel"),
+            DefaultButton = ContentDialogButton.Primary
         };
         dialog.Opened += (_, _) => opened?.Invoke(dialog);
         var form = (ScrollViewer)dialog.Content;

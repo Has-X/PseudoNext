@@ -302,8 +302,9 @@ public sealed partial class MainWindow
     {
         UpdateDesigners();
         RoutineTools.Visibility = current.Scope > 0 ? Visibility.Visible : Visibility.Collapsed;
-        TypeTools.IsEnabled = AddEntry.IsEnabled = phase == "idle" && outline.Scopes.Count != 0;
-        EditEntry.IsEnabled = DeleteEntry.IsEnabled = phase == "idle" && Selected is { Protected: false };
+        bool idle = uiPhase == "idle";
+        TypeTools.IsEnabled = AddEntry.IsEnabled = idle && outline.Scopes.Count != 0;
+        EditEntry.IsEnabled = DeleteEntry.IsEnabled = idle && Selected is { Protected: false };
         Entries.Visibility = Entries.Items.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
         DeclarationHeading.Visibility = DeleteEntry.Visibility = EditEntry.Visibility = Entries.Visibility;
         string hint = outline.Scopes.Count == 0 ? T("Nem olvasható a deklarációs tábla.", "Cannot read the declarations table.")
@@ -343,7 +344,8 @@ public sealed partial class MainWindow
             Title = T("Deklaráció törlése", "Delete declaration"),
             Content = T($"Törlöd a(z) {entry.Id} sort? A hivatkozásai megmaradnak.", $"Delete {entry.Id}? References will remain."),
             PrimaryButtonText = T("Törlés", "Delete"),
-            CloseButtonText = T("Mégse", "Cancel")
+            CloseButtonText = T("Mégse", "Cancel"),
+            DefaultButton = ContentDialogButton.Primary
         };
         if (await ShowDialog(dialog) == ContentDialogResult.Primary) Commit(snapshot, entry, null);
     }

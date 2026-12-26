@@ -57,7 +57,7 @@ public sealed partial class MainWindow
     void UpdateDesigners()
     {
         TypeTools.Visibility = Category == Section.Types ? Visibility.Visible : Visibility.Collapsed;
-        NewShort.IsEnabled = NewTyped.IsEnabled = NewRoutine.IsEnabled = NewArray.IsEnabled = NewRecord.IsEnabled = phase == "idle" && outline.Scopes.Count > 0;
+        NewShort.IsEnabled = NewTyped.IsEnabled = NewRoutine.IsEnabled = NewArray.IsEnabled = NewRecord.IsEnabled = uiPhase == "idle" && outline.Scopes.Count > 0;
         RoutineTools.IsEnabled = NewRoutine.IsEnabled && current.Scope > 0;
         moveUp.IsEnabled = current.Scope > 1;
         moveDown.IsEnabled = current.Scope + 1 < outline.Scopes.Count;
@@ -111,7 +111,8 @@ public sealed partial class MainWindow
             Content = routine.Label + "\n\n" + T("A törlés a helyi változókra és a teljes kódblokkra is vonatkozik. A hívások megmaradnak.",
                 "This removes the local declarations and the entire body. Calls remain in the source."),
             CloseButtonText = T("Mégse", "Cancel"),
-            PrimaryButtonText = T("Törlés", "Delete")
+            PrimaryButtonText = T("Törlés", "Delete"),
+            DefaultButton = ContentDialogButton.Primary
         };
         if (await ShowDialog(dialog) != ContentDialogResult.Primary || source != outline || !ReadyForDesign()) return;
         DeleteRoutineBlock(index);

@@ -48,6 +48,7 @@ class Language(QObject):
         editor.textChanged.connect(self._changed)
         editor.cursorPositionChanged.connect(self._dismiss)
         self.protocol = None
+        self._restarts = 0
         self._launch = executable, lang
         if not deferred:
             self.activate()
@@ -74,8 +75,15 @@ class Language(QObject):
 
     def _failed(self, message):
         if not self.closed:
-            self.ready = False
-            self.status.emit(message)
+            self.ready = self.opened = False
+            self._sent = -1
+            self._publishes.clear()
+            self.protocol = None
+            if self._restarts < 2:
+                self._restarts += 1
+            else:
+                self._restarts = 3
+                self.status.emit(message)
 
     def _initialized(self, result, error):
         if self.closed:
@@ -83,6 +91,7 @@ class Language(QObject):
         if error:
             self._failed(error)
             return
+        self._restarts = 0
         self.protocol.notify("initialized", {})
         self.ready = True
         self._sync()
@@ -162,10 +171,10 @@ class Language(QObject):
         self._timer.stop()
         self._dismiss()
         self._pending = None
-        if self.opened:
+        if self.opened and self.protocol is not None:
             self._publishes.append((self.uri, None))
             self.protocol.notify("textDocument/didClose", {"textDocument": {"uri": self.uri}})
-            self.opened = False
+        self.opened = False
 
     def open_document(self, path: str):
         if self.closed:
@@ -178,6 +187,8 @@ class Language(QObject):
 
     def _sync(self):
         self._timer.stop()
+        if not self.closed and self.protocol is None and 0 < self._restarts <= 2:
+            self.activate()
         if not self.ready or self.closed or not self.uri or self.version == self._sent:
             return
         doc = {"uri": self.uri, "version": self.version}
@@ -224,6 +235,8 @@ class Language(QObject):
         self._dismiss()
         self._sequence += 1
         if not self.ready:
+            if self.protocol is None and 0 < self._restarts <= 2:
+                self.activate()
             self._pending = name, self._token()
             return
         self._sync()

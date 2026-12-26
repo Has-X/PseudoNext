@@ -18,6 +18,7 @@ public sealed partial class MainWindow
     {
         var lineTools = new MenuFlyoutSubItem { Icon = Glyph("\uE8E4") };
         Localize(() => lineTools.Text = T("Sorműveletek", "Line actions"));
+        editItems.Add(lineTools);
         EditMenu.Items.Add(new MenuFlyoutSeparator());
         EditMenu.Items.Add(lineTools);
         SearchMenu.Items.Add(new MenuFlyoutSeparator());
@@ -36,7 +37,7 @@ public sealed partial class MainWindow
             var shortcut = new KeyboardAccelerator { Key = key, Modifiers = modifiers };
             shortcut.Invoked += async (_, e) =>
             {
-                if (ReadingKey || live || asking) return;
+                if (ReadingKey || asking || ContentDialogOpen()) return;
                 e.Handled = true;
                 await Guard(run);
             };

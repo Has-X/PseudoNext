@@ -16,7 +16,7 @@ public sealed partial class SyntaxEditor
     ScrollViewer? scroll;
     bool queued;
     int stoppedAt;
-    internal int StoppedAt { set { stoppedAt = value; InvalidateLines(); } }
+    internal int StoppedAt { set { if (stoppedAt == value) return; stoppedAt = value; InvalidateLines(); } }
     internal SortedSet<int> Breakpoints { get; set; } = [];
     internal event Action<int>? LineClicked;
     internal int VisibleLines => markers.Count(item => item.Row.Visibility == Visibility.Visible);
@@ -108,7 +108,8 @@ public sealed partial class SyntaxEditor
         var lines = Lines();
         int number = last.AsSpan(0, ViewStart).Count('\r') + 1;
         double size = Math.Max(11, box.FontSize - 2);
-        margin.Width = Math.Max(60, Math.Ceiling(size * .64 * (number + lines.Length).ToString().Length) + 36);
+        double width = Math.Max(60, Math.Ceiling(size * .64 * (number + lines.Length).ToString().Length) + 36);
+        if (margin.Width != width) margin.Width = width;
         Rect BoundsAt(int index)
         {
             int pos = lines[index];
@@ -136,15 +137,17 @@ public sealed partial class SyntaxEditor
                 var (row, label, point, arrow) = markers[used++];
                 int line = number + i;
                 if (row.Tag is not int at || at != ViewStart + lines[i]) row.Tag = ViewStart + lines[i];
-                row.Width = margin.Width;
-                row.Height = rect.Height;
-                Canvas.SetTop(row, rect.Top);
-                label.FontSize = size;
+                if (row.Width != margin.Width) row.Width = margin.Width;
+                if (row.Height != rect.Height) row.Height = rect.Height;
+                if (Canvas.GetTop(row) != rect.Top) Canvas.SetTop(row, rect.Top);
+                if (label.FontSize != size) label.FontSize = size;
                 string caption = (i + 1).ToString();
                 if (label.Text != caption) label.Text = caption;
-                point.Visibility = Breakpoints.Contains(line) ? Visibility.Visible : Visibility.Collapsed;
-                arrow.Visibility = line == stoppedAt ? Visibility.Visible : Visibility.Collapsed;
-                row.Visibility = Visibility.Visible;
+                var pointVis = Breakpoints.Contains(line) ? Visibility.Visible : Visibility.Collapsed;
+                if (point.Visibility != pointVis) point.Visibility = pointVis;
+                var arrowVis = line == stoppedAt ? Visibility.Visible : Visibility.Collapsed;
+                if (arrow.Visibility != arrowVis) arrow.Visibility = arrowVis;
+                if (row.Visibility != Visibility.Visible) row.Visibility = Visibility.Visible;
             }
             if (used == 0) return;
             bool moved = firstLine != lo || afterLine != limit;
@@ -156,6 +159,7 @@ public sealed partial class SyntaxEditor
             // Preserve the last valid gutter while RichEdit has no layout.
             return;
         }
-        for (int n = used; n < markers.Count; n++) markers[n].Row.Visibility = Visibility.Collapsed;
+        for (int n = used; n < markers.Count; n++)
+            if (markers[n].Row.Visibility != Visibility.Collapsed) markers[n].Row.Visibility = Visibility.Collapsed;
     }
 }

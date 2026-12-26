@@ -105,7 +105,11 @@ internal sealed class Language : IDisposable
     {
         wire = new Wire(exe, lang, false);
         wire.Event += OnEvent;
-        wire.Failed += message => { if (!closed) Failed?.Invoke(message); };
+        wire.Failed += message =>
+        {
+            current?.Checked.TrySetException(new InvalidOperationException(message));
+            if (!closed) Failed?.Invoke(message);
+        };
     }
 
     private void OnEvent(string method, JsonElement args)
@@ -113,6 +117,8 @@ internal sealed class Language : IDisposable
         if (closed || method != "textDocument/publishDiagnostics" ||
             !pending.TryDequeue(out var doc) || doc is null || doc != current ||
             args.GetProperty("uri").GetString() != doc.Uri) return;
+        if (args.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number && v.GetInt32() != doc.Version)
+            return;
         var places = args.GetProperty("diagnostics").EnumerateArray().Select(doc.Read).ToArray();
         doc.Checked.TrySetResult(places);
         if (doc == current) Diagnostics?.Invoke(doc.Text, places);

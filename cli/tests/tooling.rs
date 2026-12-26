@@ -138,17 +138,23 @@ fn lsp_lifecycle_diagnostics_and_completion() {
             .filter(|v| v["method"] == "textDocument/publishDiagnostics")
             .map(|v| {
                 assert_eq!(v["params"]["uri"], uri);
-                &v["params"]["diagnostics"]
+                &v["params"]
             })
             .collect();
         assert_eq!(diag.len(), 3, "{replies:?}");
-        assert_eq!(diag[0][0]["range"]["start"]["line"], 2);
+        assert_eq!(diag[0]["version"], 1);
+        assert_eq!(diag[0]["diagnostics"][0]["range"]["start"]["line"], 2);
         assert!(
-            diag[0][0]["message"].as_str().unwrap().contains(unknown),
+            diag[0]["diagnostics"][0]["message"]
+                .as_str()
+                .unwrap()
+                .contains(unknown),
             "{diag:?}"
         );
-        assert_eq!(diag[1], &json!([]));
-        assert_eq!(diag[2], &json!([]));
+        assert_eq!(diag[1]["version"], 2);
+        assert_eq!(diag[1]["diagnostics"], json!([]));
+        assert!(diag[2].get("version").is_none());
+        assert_eq!(diag[2]["diagnostics"], json!([]));
         assert_eq!(response(3).get("result"), Some(&Value::Null));
     }
 }

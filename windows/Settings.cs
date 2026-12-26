@@ -35,14 +35,30 @@ public sealed partial class MainWindow
         }
     }
 
+    int serverRestarts;
     Language NewLanguage(string locale)
     {
         var next = new Language(Engine, locale);
         var queue = DispatcherQueue;
-        next.Failed += msg => queue.TryEnqueue(() => { if (!closed && server == next) Notify(msg); });
+        next.Failed += msg => queue.TryEnqueue(async () =>
+        {
+            if (closed || server != next) return;
+            if (serverRestarts < 2)
+            {
+                serverRestarts++;
+                var replacement = NewLanguage(lang);
+                server = replacement;
+                next.Dispose();
+                try { await replacement.Sync(Editor.Text, path); return; }
+                catch (Exception ex) { msg = ex.Message; }
+            }
+            if (!closed) Notify(msg);
+        });
         next.Diagnostics += (text, items) => queue.TryEnqueue(() =>
         {
-            if (closed || server != next || Editor.Text != text) return;
+            if (closed || server != next) return;
+            serverRestarts = 0;
+            if (Editor.Text != text) return;
             if (path == null && !Dirty && text == EditorTemplate()) items = [];
             current.CheckedText = text;
             if (errors.SequenceEqual(items)) return;
@@ -51,10 +67,26 @@ public sealed partial class MainWindow
         return next;
     }
 
+    static void SyncTitleBarTheme(Window window, ElementTheme theme) =>
+        window.AppWindow.TitleBar.PreferredTheme = theme switch
+        {
+            ElementTheme.Dark => Microsoft.UI.Windowing.TitleBarTheme.Dark,
+            ElementTheme.Light => Microsoft.UI.Windowing.TitleBarTheme.Light,
+            _ => Microsoft.UI.Windowing.TitleBarTheme.UseDefaultAppMode
+        };
+
+    ElementTheme? appliedTheme;
     void Theme(string theme)
     {
-        Root.RequestedTheme = theme switch { "dark" => ElementTheme.Dark, "light" => ElementTheme.Light, _ => ElementTheme.Default };
-        if (helpPage != null) helpPage.RequestedTheme = Root.RequestedTheme;
+        var next = theme switch { "dark" => ElementTheme.Dark, "light" => ElementTheme.Light, _ => ElementTheme.Default };
+        if (appliedTheme != next)
+        {
+            appliedTheme = next;
+            Root.RequestedTheme = next;
+            SyncTitleBarTheme(this, next);
+        }
+        if (helpPage != null && helpPage.RequestedTheme != next) helpPage.RequestedTheme = next;
+        if (helpWindow != null) SyncTitleBarTheme(helpWindow, next);
     }
 
     void SetupSettings()
@@ -74,6 +106,7 @@ public sealed partial class MainWindow
             catch { replacement.Dispose(); throw; }
             var previous = server;
             server = replacement; lang = next.Language;
+            serverRestarts = 0;
             previous.Dispose();
             foreach (var doc in docs) { doc.Errors = []; doc.RunIssues = []; }
             errors = [];
@@ -83,10 +116,12 @@ public sealed partial class MainWindow
             errors = path == null && !Dirty && Editor.Text == EditorTemplate() ? [] : await server.Validate(Editor.Text, path);
             UpdateProblems();
         }
+        var previousProfile = prefs;
         preferences = next;
-        ApplyPanelChoices();
+        if (previousProfile.HiddenPanels != prefs.HiddenPanels) ApplyPanelChoices();
         Theme(prefs.Theme);
-        foreach (var doc in docs) doc.View.Configure(prefs.FontSize, prefs.Wrap);
+        if (previousProfile.FontSize != prefs.FontSize || previousProfile.Wrap != prefs.Wrap)
+            foreach (var doc in docs) doc.View.Configure(prefs.FontSize, prefs.Wrap);
         ApplyPanels(); RefreshStructure();
         Status.Text = T("Beállítások alkalmazva", "Settings applied");
         SaveSettings();
@@ -175,7 +210,8 @@ public sealed partial class MainWindow
             Content = new ScrollViewer { Content = layout, MaxHeight = 510 },
             Title = T("Beállítások", "Settings"),
             PrimaryButtonText = T("Alkalmaz", "Apply"),
-            CloseButtonText = T("Mégse", "Cancel")
+            CloseButtonText = T("Mégse", "Cancel"),
+            DefaultButton = ContentDialogButton.Primary
         };
         string[] themes = ["system", "light", "dark"];
         bool updating = false;
@@ -191,6 +227,7 @@ public sealed partial class MainWindow
             p.Wrap = wrap.IsOn; p.AutoHints = hints.IsOn;
             sample.FontSize = p.FontSize; sample.LineHeight = p.FontSize * 1.45;
             dialog.RequestedTheme = p.Theme switch { "light" => ElementTheme.Light, "dark" => ElementTheme.Dark, _ => ElementTheme.Default };
+            if (DialogShade(dialog) is { } shade) shade.RequestedTheme = dialog.RequestedTheme;
             if (Root.RequestedTheme != dialog.RequestedTheme) Theme(p.Theme);
             sample.RequestedTheme = Root.RequestedTheme;
             sample.DispatcherQueue.TryEnqueue(() => SyntaxEditor.HighlightPreview(sample, false));

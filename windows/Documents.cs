@@ -48,7 +48,7 @@ public sealed partial class MainWindow
                 await Guard(() => CloseDocument(target));
         };
         var close = new KeyboardAccelerator { Key = VirtualKey.W, Modifiers = VirtualKeyModifiers.Control };
-        close.Invoked += async (_, e) => { e.Handled = true; await Guard(() => CloseDocument(current)); };
+        close.Invoked += async (_, e) => { if (ContentDialogOpen()) return; e.Handled = true; await Guard(() => CloseDocument(current)); };
         Root.KeyboardAccelerators.Add(close);
     }
 
@@ -248,7 +248,7 @@ public sealed partial class MainWindow
     async void Closing(AppWindow sender, AppWindowClosingEventArgs e)
     {
         if (exitApproved) return;
-        if (asking) { e.Cancel = true; return; }
+        if (asking || ContentDialogOpen()) { e.Cancel = true; return; }
         var pending = Unsaved();
         if (pending.Length == 0) return;
         e.Cancel = true;
@@ -257,8 +257,8 @@ public sealed partial class MainWindow
         {
             await Guard(async () =>
             {
-                if (phase != "idle") End();
                 if (!await ConfirmChanges(pending)) return;
+                if (phase != "idle") End();
                 exitApproved = true;
                 Close();
             });

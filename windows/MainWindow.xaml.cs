@@ -93,7 +93,7 @@ public sealed partial class MainWindow : Window
         SetupMenus();
         timer.Tick += async (_, _) => { timer.Stop(); if (outline.Source != Editor.Text) RefreshStructure(); await Guard(() => server.Sync(Editor.Text, path)); };
         AppWindow.Closing += Closing;
-        Closed += (_, _) => { closed = true; DismissHints(); helpWindow?.Close(); noticeTimeout.Stop(); timer.Stop(); End(); server.Dispose(); };
+        Closed += (_, _) => { closed = true; DismissHints(); helpWindow?.Close(); noticeTimeout.Stop(); timer.Stop(); runPhaseDelay.Stop(); debugFlushTimer.Stop(); End(); server.Dispose(); };
         Root.Loaded += async (_, _) =>
         {
             ApplyPanelChoices();
@@ -139,7 +139,7 @@ public sealed partial class MainWindow : Window
 
         if (key == VirtualKey.None) return;
         var shortcut = new KeyboardAccelerator { Key = key, Modifiers = mod };
-        shortcut.Invoked += async (_, e) => { if (ReadingKey && id != "stop") return; e.Handled = true; if (button.IsEnabled) await Guard(action); };
+        shortcut.Invoked += async (_, e) => { if (ReadingKey && id != "stop") return; if (ContentDialogOpen()) return; e.Handled = true; if (button.IsEnabled) await Guard(action); };
         Root.KeyboardAccelerators.Add(shortcut);
     }
 
@@ -251,7 +251,12 @@ public sealed partial class MainWindow : Window
             throw new IOException(T("A fájl már nyitva van egy másik fülön.", "File already open in another tab."));
         string temp = target + "." + Guid.NewGuid() + ".tmp";
         try { File.WriteAllBytes(temp, bytes); File.Move(temp, target, true); }
-        finally { File.Delete(temp); }
+        finally
+        {
+            try { if (File.Exists(temp)) File.Delete(temp); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
         path = target; name = Path.GetFileName(target); saved = Editor.Text; UpdateTitle();
         await server.Sync(saved, path);
         return true;

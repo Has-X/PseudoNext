@@ -1,7 +1,7 @@
 """Document ownership and native Qt workspace preferences."""
 
 from language import Language
-from PySide6.QtCore import QSignalBlocker
+from PySide6.QtCore import QObject, QSignalBlocker
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -308,6 +308,8 @@ class Workspace:
         self.show_side(self.settings.value(self.pref("inspector"), True, type=bool))
         for i in range(self.documents.count()):
             self.style_page(self.documents.widget(i))
+        if getattr(self, "guide", None):
+            self.guide.apply_theme()
 
     def preferences(self):
         t = self.t
@@ -406,7 +408,7 @@ class Workspace:
         with QSignalBlocker(self.documents):
             for page in pages:
                 for connection in page.connections:
-                    page.disconnect(connection)
+                    QObject.disconnect(connection)
                 page.viewport().removeEventFilter(self)
                 page.bridge.shutdown()
                 page.bridge.deleteLater()

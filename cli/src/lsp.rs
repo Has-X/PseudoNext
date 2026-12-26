@@ -130,6 +130,7 @@ pub fn serve(hu: bool) -> io::Result<()> {
             }
             "textDocument/didOpen" | "textDocument/didChange" | "textDocument/didClose" => {
                 let mut errors = json!([]);
+                let mut version = None;
                 docs.remove(uri);
                 if method != "textDocument/didClose" {
                     let text = if method == "textDocument/didOpen" {
@@ -141,21 +142,20 @@ pub fn serve(hu: bool) -> io::Result<()> {
                             .and_then(|c| c["text"].as_str())
                     };
                     let Some(text) = text else { continue };
+                    version = doc["version"].as_i64();
                     let (bytes, diags) = diagnostics(text, hu);
                     errors = diags;
                     if let Some(bytes) = bytes {
-                        docs.insert(
-                            uri.into(),
-                            Document {
-                                bytes,
-                                version: doc["version"].as_i64(),
-                            },
-                        );
+                        docs.insert(uri.into(), Document { bytes, version });
                     }
+                }
+                let mut params = json!({"uri":uri,"diagnostics":errors});
+                if let Some(version) = version {
+                    params["version"] = json!(version);
                 }
                 send(
                     &mut output,
-                    json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":uri,"diagnostics":errors}}),
+                    json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":params}),
                 )?;
                 continue;
             }

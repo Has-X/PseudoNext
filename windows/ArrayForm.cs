@@ -56,7 +56,12 @@ public sealed partial class MainWindow
             if (p.ExitCode != 0)
                 throw new FormatException(diagnostic.Replace(file + ":", "").Trim());
         }
-        finally { File.Delete(file); }
+        finally
+        {
+            try { if (File.Exists(file)) File.Delete(file); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
     }
 
     async Task ArrayForm(Outline.Entry? old, Action<ContentDialog>? opened = null)

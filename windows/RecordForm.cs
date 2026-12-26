@@ -90,7 +90,8 @@ public sealed partial class MainWindow
             Content = body,
             Title = old == null ? T("Új rekord", "New record") : T("Rekord szerkesztése", "Edit record"),
             PrimaryButtonText = old == null ? T("Hozzáadás", "Add") : T("Alkalmaz", "Apply"),
-            CloseButtonText = T("Mégse", "Cancel")
+            CloseButtonText = T("Mégse", "Cancel"),
+            DefaultButton = ContentDialogButton.Primary
         };
         var fields = new List<(TextBox Name, ComboBox Type)>();
         var originals = new Dictionary<TextBox, (int Index, string Name)>();

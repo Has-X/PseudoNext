@@ -26,6 +26,7 @@ public sealed partial class MainWindow
         var view = new HelpView { RunExample = RunHelp, RequestedTheme = Root.RequestedTheme };
         var window = new Window { Content = view, Title = T("Súgó", "Help") + " — PseudoNext", ExtendsContentIntoTitleBar = true };
         window.AppWindow.TitleBar.PreferredHeightOption = Microsoft.UI.Windowing.TitleBarHeightOption.Tall;
+        SyncTitleBarTheme(window, Root.RequestedTheme);
         ApplyWindowMaterial(window, view.Surface, tabbed: false);
         window.SetTitleBar(view.HelpChrome);
         window.AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "PszKod.ico"));
@@ -107,6 +108,11 @@ public sealed partial class MainWindow
             }
             return ((await output) + diagnostics).ReplaceLineEndings("\n").TrimEnd();
         }
-        finally { File.Delete(file); }
+        finally
+        {
+            try { if (File.Exists(file)) File.Delete(file); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
     }
 }

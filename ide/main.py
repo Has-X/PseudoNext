@@ -59,6 +59,7 @@ class Window(Workspace, QMainWindow):
         self.snapshot = None
         self.runner = None
         self.state = "idle"
+        self._ui_state = None
         self.asking_close = False
         self.actions = {}
         area = self.screen().availableGeometry()
@@ -81,7 +82,7 @@ class Window(Workspace, QMainWindow):
         self.adapt_width()
         self._running_ui = QTimer(self)
         self._running_ui.setSingleShot(True)
-        self._running_ui.timeout.connect(lambda: self.phase("running"))
+        self._running_ui.timeout.connect(self.ensure_running_ui)
         self.debug.phase.connect(self.debug_phase)
         self.debug.input_requested.connect(self.debug_input)
         self.debug.output.connect(self.append_output)
@@ -414,12 +415,16 @@ class Window(Workspace, QMainWindow):
         self.adapt_width()
 
     def adapt_width(self):
-        self.section.setMaximumWidth(max(140, min(self.documents.width() // 2, self.width() // 3)))
+        max_section = max(140, min(self.documents.width() // 2, self.width() // 3))
+        if self.section.maximumWidth() != max_section:
+            self.section.setMaximumWidth(max_section)
         # Retain names for the sidebar. On narrow consoles only the two
         # secondary result tabs switch to icons with accessible names.
         self.navigation_icons()
         compact = self.width() < 910
-        self.brand.setVisible(self.width() >= 780)
+        show_brand = self.width() >= 780
+        if self.brand.isVisible() != show_brand:
+            self.brand.setVisible(show_brand)
         if compact != getattr(self, "_compact_header", None):
             self._compact_header = compact
             self.toolbar.setStyleSheet(
@@ -434,9 +439,9 @@ class Window(Workspace, QMainWindow):
             for button in self.toolbar.findChildren(QToolButton):
                 if button.defaultAction():
                     button.setMinimumWidth(28 if compact else 36)
-        style = Qt.ToolButtonIconOnly if compact else Qt.ToolButtonTextBesideIcon
-        for key in ("run", "debug"):
-            self.toolbar.widgetForAction(self.actions[key]).setToolButtonStyle(style)
+            style = Qt.ToolButtonIconOnly if compact else Qt.ToolButtonTextBesideIcon
+            for key in ("run", "debug"):
+                self.toolbar.widgetForAction(self.actions[key]).setToolButtonStyle(style)
 
     def navigation_icons(self, force=False):
         if not hasattr(self, "structure"):
@@ -472,7 +477,7 @@ class Window(Workspace, QMainWindow):
     def refresh_tabs(self, *_):
         for i in range(1, self.tabs.count()):
             visible = not (self.hidden_tabs & (1 << i)) or i == self.tabs.currentIndex()
-            self.tabs.setTabVisible(i, visible and (i != 4 or self.state == "idle"))
+            self.tabs.setTabVisible(i, visible and (i != 4 or self._ui_state == "idle"))
 
     def reveal_tab(self, index):
         self.tabs.setTabVisible(index, True)
@@ -822,33 +827,53 @@ class Window(Workspace, QMainWindow):
         cursor.insertText(text)
         self.output.setTextCursor(cursor)
 
+    def begin_run(self):
+        self.state = "running"
+        if self.editor is not None:
+            self.editor.setReadOnly(True)
+        self._running_ui.start(140)
+
+    def ensure_running_ui(self):
+        if self.state == "running" and self._ui_state != "running":
+            self._running_ui.stop()
+            self.phase("running")
+
     def debug_phase(self, state):
         # During single-stepping, avoid toggling the entire toolbar between
         # Continue and Debug while the next stack frame is already in transit.
         self._running_ui.stop()
         if state == "running" and self.state == "paused":
+            self.state = "running"
             self._running_ui.start(120)
         elif state != self.state:
             self.phase(state)
 
     def debug_input(self):
-        if self._running_ui.isActive():
-            self._running_ui.stop()
-            self.phase("running")
+        self.ensure_running_ui()
         self.show_side(True)
         self.side.setCurrentWidget(self.debug)
 
     def phase(self, state):
+        self._running_ui.stop()
         self.state = state
         idle, paused = state == "idle", state == "paused"
         if self.editor is not None:
             self.editor.setReadOnly(not idle)
+        if self._ui_state == state:
+            if idle and self.editor is not None:
+                self.editor.set_execution_line(0)
+                if self.snapshot:
+                    self.snapshot.cleanup()
+                    self.snapshot = None
+            return
+        self._ui_state = state
         self.documents.tabBar().setEnabled(idle)
 
         self.actions["check"].setEnabled(idle)
         self.actions["bottom"].setEnabled(idle or self.runner is None)
-        for button in (self.structure.add, self.structure.change, self.structure.remove):
+        for button in (self.structure.change, self.structure.remove):
             button.setEnabled(idle)
+        self.structure.add.setEnabled(idle and bool(self.structure.outline.scopes))
         self.inputs.setEnabled(idle)
         self.refresh_tabs()
         for key in ("stop", "pause", "next", "stepIn", "stepOut"):
@@ -904,6 +929,9 @@ class Window(Workspace, QMainWindow):
         try:
             args = [] if interactive or not self.needs_input else shlex.split(self.inputs.text())
             data = self.encoded()
+            if self.snapshot:
+                self.snapshot.cleanup()
+                self.snapshot = None
             self.snapshot = tempfile.TemporaryDirectory(prefix="pszkod-")
             path = Path(self.snapshot.name) / (self.path.name if self.path else self.suggested)
             path.write_bytes(data)
@@ -924,11 +952,9 @@ class Window(Workspace, QMainWindow):
     def run_finished(self, process, code):
         if process is not self.runner:
             return
-        out = bytes(process.readAllStandardOutput()).decode(errors="replace")
         err = bytes(process.readAllStandardError()).decode(errors="replace")
         if code == -1:
             err = process.errorString()
-        self.append_output(out)
         if err:
             # Preserve program output. Navigation uses the physical source location.
             for line, col, message in re.findall(r"^.*?:(\d+):(\d+): (.+)$", err, re.M):
@@ -946,7 +972,15 @@ class Window(Workspace, QMainWindow):
                 self.show_errors(self.editor.problems)
                 self.reveal_tab(1)
             else:
-                self.append_output(err.replace(self.snapshot.name + "/", ""))
+                cleaned = err
+                if self.snapshot:
+                    for prefix in (
+                        "\\\\?\\" + self.snapshot.name + os.sep,
+                        self.snapshot.name + os.sep,
+                        self.snapshot.name + "/",
+                    ):
+                        cleaned = cleaned.replace(prefix, "")
+                self.append_output(cleaned)
         self.runner = None
         process.deleteLater()
         self.phase("idle")
@@ -1022,7 +1056,7 @@ def main():
         parser.error(f"{args.engine} — cargo build --locked --release")
     app = QApplication([sys.argv[0]])
     app.setApplicationName("PseudoNext")
-    app.setApplicationVersion("0.1.0-preview.4")
+    app.setApplicationVersion("0.1.0-preview.5")
     window = Window(
         args.engine.resolve(),
         args.lang or QSettings("PszKod", "Next").value("language", "hu"),

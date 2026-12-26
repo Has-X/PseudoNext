@@ -437,7 +437,8 @@ class Designer(QDialog):
         elif kind == "short":
             length = self.bound.text().strip()
             if not (
-                length.isdecimal()
+                length.isascii()
+                and length.isdigit()
                 and int(length) > 0
                 or any(x.kind == "constant" and x.name == length for x in o.items)
             ):
@@ -454,7 +455,7 @@ class Designer(QDialog):
             dims = [self.first.text().strip(), self.second.text().strip()]
             if not dims[1]:
                 dims.pop()
-            if not all(x.isdecimal() and int(x) > 0 or identifier(x) for x in dims):
+            if not all(x.isascii() and x.isdigit() and int(x) > 0 or identifier(x) for x in dims):
                 raise ValueError(
                     t(
                         "Pozitív méretet vagy konstansnevet adj meg.",
@@ -720,12 +721,21 @@ class Structure(QWidget):
             if self.editor is not None:
                 self.editor._outline = o
         self.outline = o
-        if self.editor is not None:
+        if self.editor is not None and (
+            o.source != getattr(self, "_projected_source", None)
+            or self.editor is not getattr(self, "_projected_editor", None)
+        ):
+            self._projected_source = o.source
+            self._projected_editor = self.editor
             self.sourceChanged.emit(o.source)
             self.editor.project(o)
-        # Typing in a statement does not require repainting the declaration tree.
-        key = (w.lang, id(self.editor), self.filter.text(), o.items)
+        # Typing in a statement or shifting line numbers does not require
+        # clearing and repainting the declaration tree.
+        semantic = [(it.kind, it.name, it.detail, it.scope) for it in o.items]
+        key = (w.lang, id(self.editor), self.filter.text(), semantic)
         if key == getattr(self, "_tree_key", None):
+            self._sync_item_data(o.items)
+            self.add.setEnabled(bool(o.scopes) and w.state == "idle")
             return
         self._tree_key = key
         selected = self.selected()
@@ -768,6 +778,22 @@ class Structure(QWidget):
                 self.tree.setCurrentItem(node)
         self.tree.setUpdatesEnabled(True)
         self.add.setEnabled(bool(o.scopes) and w.state == "idle")
+
+    def _sync_item_data(self, items):
+        cursors = [0] * self.tree.topLevelItemCount()
+        for item in items:
+            if item.kind == "routine":
+                idx = item.scope + 2
+                if 0 <= idx < self.tree.topLevelItemCount():
+                    self.tree.topLevelItem(idx).setData(0, Qt.UserRole, item)
+            else:
+                idx = item.scope + 2 if item.kind == "variable" else int(item.kind != "constant")
+                if 0 <= idx < self.tree.topLevelItemCount():
+                    root = self.tree.topLevelItem(idx)
+                    pos = cursors[idx]
+                    if pos < root.childCount():
+                        root.child(pos).setData(0, Qt.UserRole, item)
+                    cursors[idx] = pos + 1
 
     def selected(self):
         node = self.tree.currentItem()

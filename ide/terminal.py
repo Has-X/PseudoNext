@@ -121,10 +121,26 @@ class Terminal(QObject):
         self.render.setSingleShot(True)
         self.render.timeout.connect(self.flush)
         self.last_frame = None
+        self._rendered_frame = None
+        self._last_dark = None
+        self._screen_shown = False
         self.frame = None
-        self.text = ""
+        self._chunks = []
         self.process = None
-        w.debug.screen.connect(self.paint)
+        w.debug.screen.connect(self._debug_screen)
+        w.debug.input_requested.connect(self.flush)
+        w.debug.phase.connect(self._debug_phase)
+
+    def _debug_screen(self, frame):
+        self.frame = frame
+        if not self.render.isActive():
+            self.render.start(16)
+
+    def _debug_phase(self, state):
+        if state in ("paused", "idle"):
+            self.flush()
+        if state == "idle":
+            self._screen_shown = False
 
     @property
     def request(self):
@@ -133,8 +149,20 @@ class Terminal(QObject):
     def paint(self, frame, activate=True):
         self.last_frame = frame
         display = self.display
+        dark = display.palette().base().color().lightness() < 128
+        if (
+            frame == self._rendered_frame
+            and dark == self._last_dark
+            and not (frame["text"] and display.document().isEmpty())
+        ):
+            if activate and not self._screen_shown:
+                self._screen_shown = True
+                self.window.reveal_tab(3)
+            return
+        self._rendered_frame = frame
+        self._last_dark = dark
         text, ink = frame["text"], frame["colors"]
-        palette = DARK if display.palette().base().color().lightness() < 128 else LIGHT
+        palette = DARK if dark else LIGHT
         display.setPlainText(text)
         if len(ink) == 3200:
             cursor = display.textCursor()
@@ -149,7 +177,8 @@ class Terminal(QObject):
             cursor.endEditBlock()
             cursor.setPosition((frame.get("y", 1) - 1) * 81 + frame.get("x", 1) - 1)
             display.setTextCursor(cursor)
-        if activate:
+        if activate and not self._screen_shown:
+            self._screen_shown = True
             self.window.reveal_tab(3)
         display.ensureCursorVisible()
 
@@ -163,9 +192,13 @@ class Terminal(QObject):
         path, args = prepared
         self.live_only = live_only
         self.drew = False
+        self._screen_shown = False
+        self._rendered_frame = None
+        self._chunks.clear()
+        self.frame = None
         self.display.clear()
         process = w.runner = self.process = QProcess(self)
-        w.phase("running")
+        w.begin_run()
         process.readyReadStandardOutput.connect(self.read)
         process.finished.connect(self.finish)
         process.errorOccurred.connect(self.error)
@@ -183,39 +216,41 @@ class Terminal(QObject):
                     self.frame = event
                     self.drew = True
                 elif kind == "write":
-                    self.text += event["text"]
-                    if self.live_only:
-                        self.text = self.text[-100000:]
+                    self._chunks.append(event["text"])
                 elif kind in ("key", "line"):
                     self.flush()
                     self.prompt(kind)
                     self.drew = False
             except (ValueError, KeyError, TypeError) as error:
-                self.text += str(error)
+                self._chunks.append(str(error))
                 p.kill()
                 break
         # Coalesce bursts of PRINTXY calls without delaying an input prompt.
-        if not self.render.isActive():
+        if (self._chunks or self.frame is not None) and not self.render.isActive():
             self.render.start(16)
 
     def flush(self):
         self.render.stop()
         w = self.window
-        if self.text:
-            w.append_output(self.text)
-            self.text = ""
+        if self._chunks:
+            chunk = "".join(self._chunks)
+            self._chunks.clear()
+            if len(chunk) > 100000:
+                chunk = chunk[-100000:]
+            w.append_output(chunk)
             excess = w.output.document().characterCount() - 100001
-            if self.live_only and excess > 0:
+            if excess > 0:
                 cursor = w.output.textCursor()
                 cursor.setPosition(0)
                 cursor.setPosition(excess, QTextCursor.KeepAnchor)
                 cursor.removeSelectedText()
         if self.frame:
-            self.paint(self.frame)
-            self.frame = None
+            frame, self.frame = self.frame, None
+            self.paint(frame)
 
     def prompt(self, kind):
         w = self.window
+        w.ensure_running_ui()
         key = kind == "key"
         self.reply.request = kind
         self.label.setText(w.t("Billentyű", "Key") if key else w.t("Bemenet", "Input"))

@@ -22,6 +22,7 @@ KEYWORDS = set(
     """
 if else while do repeat until for return AND OR NOT DIV MOD IN
 Constant Type Read Write true false Konstans Típus Be Ki igaz hamis
+Funkció Azonosító Jelleg Description Identifier Nature
 """.split()
 )
 TYPES = set(
@@ -43,7 +44,7 @@ INVERSE NORMAL WAIT RANDOMSEED
 )
 TOKEN = re.compile(
     r"""(?P<comment>/\*)|(?P<string>"[^"]*"?|'[^']*'?)"""
-    r"|(?P<number>#[0-9]+|[0-9]+(?:\.(?!\.)[0-9]*)?)"
+    r"|(?P<number>#[0-9]+|[0-9]+(?:\.(?!\.)[0-9]*)?(?:E[+-]?[0-9]+)?)"
     r"|(?P<word>[^\W\d_]\w*)|(?P<operator><-|<>|<=|>=|//|\*\*|\.\.|[+*/%=<>-])"
 )
 
@@ -133,9 +134,12 @@ class Syntax(QSyntaxHighlighter):
 
     def highlightBlock(self, text):
         # Qt counts UTF-16 code units, including for pasted text outside CP1250.
-        offsets = [0]
-        for c in text:
-            offsets.append(offsets[-1] + (2 if ord(c) > 0xFFFF else 1))
+        if text.isascii():
+            offsets = None
+        else:
+            offsets = [0]
+            for c in text:
+                offsets.append(offsets[-1] + (2 if ord(c) > 0xFFFF else 1))
         self.setCurrentBlockState(0)
         inside = self.previousBlockState() == 1
         i = 0
@@ -161,10 +165,18 @@ class Syntax(QSyntaxHighlighter):
                 close = text.find("*/", i)
                 if close == -1:
                     self.setCurrentBlockState(1)
-                    self.setFormat(offsets[start], offsets[-1] - offsets[start], self.styles[kind])
+                    if offsets is None:
+                        self.setFormat(start, len(text) - start, self.styles[kind])
+                    else:
+                        self.setFormat(
+                            offsets[start], offsets[-1] - offsets[start], self.styles[kind]
+                        )
                     return
                 i, inside = close + 2, False
-            self.setFormat(offsets[start], offsets[i] - offsets[start], self.styles[kind])
+            if offsets is None:
+                self.setFormat(start, i - start, self.styles[kind])
+            else:
+                self.setFormat(offsets[start], offsets[i] - offsets[start], self.styles[kind])
 
 
 class Gutter(QWidget):
@@ -469,7 +481,10 @@ class Editor(QPlainTextEdit):
                     )
                     for i, (a, b, name) in enumerate(self.regions)
                 ]
-                self._visible = (first, end + change) if end + change > first else None
+                if end + change > first:
+                    self._visible = (first, end + change)
+                else:
+                    self._show(-1)
         # QTextCursor anchors follow their code when earlier lines are edited.
         if self._marks and (removed or added):
             moved = {c.blockNumber() + 1: n for n, c in self._marks.items() if not c.isNull()}

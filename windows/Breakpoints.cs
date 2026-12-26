@@ -20,9 +20,17 @@ public sealed partial class MainWindow
 
     // One row per stop. Each opens the source line and its own condition,
     // independent of the current text selection.
+    int[] drawnPoints = [];
+    Document? drawnPointsDoc;
     void ShowPoints()
     {
-        Editor.InvalidateLines();
+        int[] ordered = points.Order().ToArray();
+        if (drawnPointsDoc != current || !drawnPoints.SequenceEqual(ordered))
+        {
+            drawnPointsDoc = current;
+            drawnPoints = ordered;
+            Editor.InvalidateLines();
+        }
         PointLabel.Text = T("Töréspontok", "Breakpoints");
         // A DAP validation result changes one line at a time. Never detach
         // the other buttons, which may have keyboard focus or be scrolled.
